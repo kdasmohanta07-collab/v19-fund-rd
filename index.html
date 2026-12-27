@@ -35,7 +35,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
 
-    /* Multicolor Gradient Text Accent */
     .grad-text {
       background: linear-gradient(90deg, #2563eb, #9333ea, #e11d48, #ea580c);
       -webkit-background-clip: text;
@@ -49,7 +48,6 @@
       font-weight: 800;
     }
 
-    /* Header */
     header {
       background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
       color: #fff;
@@ -91,14 +89,12 @@
     }
     .mode-btn:active { transform: scale(0.96); }
 
-    /* Main Container */
     main { max-width: 960px; margin: 0 auto; padding: 14px; }
 
     .view-section { display: none; animation: fadeIn 0.2s ease; }
     .view-section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Year / Month Selector Bar */
     .filter-bar {
       display: flex;
       gap: 8px;
@@ -123,7 +119,6 @@
     }
     .filter-bar select:focus, .filter-bar input:focus { border-color: var(--primary); }
 
-    /* Stats Grid */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -142,7 +137,6 @@
     .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--primary-dark); }
     .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
 
-    /* Card */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -161,7 +155,6 @@
       gap: 8px;
     }
 
-    /* UPI Pay Box */
     .upi-box {
       background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
       border: 1.5px solid #bfdbfe;
@@ -178,6 +171,67 @@
       border-radius: 10px;
       border: 1px solid #dbeafe;
     }
+    .gpay-tip {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      padding: 9px 11px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .pending-checker {
+      background: #fff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .pending-checker label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+    .pending-checker select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+    .pending-months-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-unpaid {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .chip-all-paid {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      width: 100%;
+      text-align: center;
+    }
+
     .pay-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn {
       border: none;
@@ -218,7 +272,6 @@
       outline: none;
     }
 
-    /* Member List Items */
     .member-item {
       display: flex;
       justify-content: space-between;
@@ -249,7 +302,6 @@
     .badge-admin { background: #dcfce7; color: #166534; }
     .badge-view { background: #e2e8f0; color: #334155; }
 
-    /* Ledger Table */
     .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 720px; background: #fff; }
     th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; }
@@ -262,7 +314,6 @@
     td.cell-paid { color: #15803d; font-weight: 700; }
     td.cell-zero { color: #cbd5e1; }
 
-    /* Settings Forms */
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
     .form-group input, .form-group select {
@@ -292,7 +343,6 @@
       gap: 8px;
     }
 
-    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -325,7 +375,6 @@
     .nav-item span.ico { font-size: 1.2rem; }
     .nav-item.active { color: var(--primary); background: var(--primary-light); }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -351,7 +400,6 @@
     .modal-head h3 { font-size: 1.05rem; font-weight: 800; }
     .close-btn { border: none; background: #f1f5f9; width: 30px; height: 30px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
 
-    /* Toast */
     #toast {
       position: fixed;
       top: 72px;
@@ -379,6 +427,69 @@
       th { background: #1e3a8a !important; color: #fff !important; -webkit-print-color-adjust: exact; }
     }
     .print-header { display: none; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .icon-btn {
+      border: 1.5px solid rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.exit-btn {
+      background: rgba(220, 38, 38, 0.85);
+      border-color: rgba(252, 165, 165, 0.8);
+    }
+    .my-status-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #eef2ff 100%);
+      border: 1.5px solid #93c5fd;
+    }
+    .status-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .status-pill {
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .status-pill .sp-lbl { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .status-pill .sp-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+    .month-grid-12 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    @media (min-width: 520px) { .month-grid-12 { grid-template-columns: repeat(4, 1fr); } }
+    .m-chip {
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+    .m-chip.paid { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .m-chip.unpaid { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
   </style>
 </head>
 <body>
@@ -389,9 +500,13 @@
         <h1 class="grad-text-light" id="headerFundName">V19 Fund RD</h1>
         <div class="dev-by">Developed by Krishnendu</div>
       </div>
-      <button class="mode-btn" id="modeToggleBtn" onclick="handleModeClick()">
-        🔒 View-Only
-      </button>
+      <div class="header-actions">
+        <button class="icon-btn" title="Refresh App" onclick="refreshApp()">🔄</button>
+        <button class="icon-btn exit-btn" title="Exit App" onclick="exitApp()">⏻</button>
+        <button class="mode-btn" id="modeToggleBtn" onclick="handleModeClick()">
+          🔒 View-Only
+        </button>
+      </div>
     </div>
   </header>
 
@@ -429,12 +544,38 @@
         </div>
       </div>
 
+      <div class="card my-status-card">
+        <div class="card-title">
+          <span class="grad-text">👤 My Status (Full Year Record)</span>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <select id="myStatusMemberSelect" onchange="renderMyStatus()" style="width:100%;padding:9px 11px;border-radius:9px;border:1.5px solid #93c5fd;font-size:0.9rem;font-weight:700;background:#fff;">
+            <option value="">-- Select Your Name to Check Status --</option>
+          </select>
+        </div>
+        <div id="myStatusBody">
+          <p style="font-size:0.8rem;color:var(--muted);">Select your name above to see total paid, paid months, and pending months for the selected year.</p>
+        </div>
+      </div>
+
       <div class="card upi-box">
         <div class="card-title">
           <span class="grad-text">Pay Monthly RD via UPI</span>
-          <button class="btn btn-outline btn-sm" onclick="copyUpi()">Copy UPI</button>
+          <button class="btn btn-primary btn-sm" onclick="copyUpi()">📋 Copy UPI ID</button>
         </div>
+
+        <div class="pending-checker">
+          <label for="pendingMemberSelect">Check Your Pending Months (Paid months auto-hidden):</label>
+          <select id="pendingMemberSelect" onchange="renderPendingMonths()"></select>
+          <div id="pendingMonthsContainer" class="pending-months-chips"></div>
+        </div>
+
         <div class="bank-details" id="bankDetailsDisplay"></div>
+
+        <div class="gpay-tip">
+          ⚠️ <strong>GPay "Limit Exceeded" Fix:</strong> If Google Pay shows a limit error on direct buttons, tap <strong>"Copy UPI ID"</strong> above, open Google Pay / PhonePe / Paytm manually, paste the UPI ID, and pay.
+        </div>
+
         <div class="pay-btns">
           <a class="btn btn-primary" id="pay200Btn" href="#">Pay ₹200</a>
           <a class="btn btn-success" id="pay300Btn" href="#">Pay ₹300</a>
@@ -457,7 +598,7 @@
       <div class="card">
         <div class="card-title">
           <span id="dashRecentTitle">Recent Payments</span>
-          <button class="btn btn-outline btn-sm" onclick="switchTab('monthly')">View All</button>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('monthly')">View Pending</button>
         </div>
         <div id="dashRecentList"></div>
       </div>
@@ -472,9 +613,9 @@
         <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
           <input type="text" id="monthlySearch" placeholder="Search member name or phone..." oninput="renderMonthly()" style="flex:1;min-width:160px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;" />
           <select id="monthlyFilter" onchange="renderMonthly()" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;font-weight:600;">
-            <option value="all">All</option>
+            <option value="unpaid" selected>Unpaid Only</option>
             <option value="paid">Paid</option>
-            <option value="unpaid">Unpaid</option>
+            <option value="all">All</option>
           </select>
         </div>
         <div id="monthlyList"></div>
@@ -740,6 +881,79 @@
       setTimeout(() => { t.style.display = "none"; }, 2600);
     }
 
+
+    function refreshApp() {
+      showToast("Refreshing V19 Fund RD...");
+      setTimeout(() => {
+        if ('caches' in window) {
+          caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).finally(() => {
+            window.location.reload(true);
+          });
+        } else {
+          window.location.reload(true);
+        }
+      }, 300);
+    }
+
+    function exitApp() {
+      if (!confirm("Exit V19 Fund RD app?")) return;
+      try { window.close(); } catch (e) {}
+      document.body.innerHTML = `
+        <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f1f5f9;padding:24px;text-align:center;font-family:'Segoe UI',sans-serif;">
+          <div style="background:#fff;padding:28px 22px;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,0.08);max-width:340px;width:100%;">
+            <div style="font-size:2.4rem;margin-bottom:8px;">👋</div>
+            <h2 style="color:#1e3a8a;margin-bottom:6px;">V19 Fund RD Closed</h2>
+            <p style="font-size:0.86rem;color:#64748b;margin-bottom:18px;">You can now close this browser tab or swipe up to close the app.</p>
+            <button onclick="window.location.reload()" style="background:#1e40af;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;width:100%;">Reopen App</button>
+          </div>
+        </div>`;
+    }
+
+    function renderMyStatus() {
+      const sel = document.getElementById("myStatusMemberSelect");
+      const body = document.getElementById("myStatusBody");
+      if (!sel || !body) return;
+      const mId = sel.value;
+      if (!mId) {
+        body.innerHTML = `<p style="font-size:0.8rem;color:var(--muted);">Select your name above to see total paid, paid months, and pending months for ${selectedYear}.</p>`;
+        return;
+      }
+      const m = appData.members.find(x => x.id === mId);
+      if (!m) return;
+      const yearObj = appData.payments[selectedYear] || {};
+      let paidCount = 0, paidTotal = 0;
+      const chips = [];
+      for (let i = 0; i < 12; i++) {
+        const rec = yearObj[i] && yearObj[i][mId];
+        if (rec) {
+          paidCount++;
+          paidTotal += Number(rec.amount || 0);
+          chips.push(`<div class="m-chip paid">${MONTHS_SHORT[i]}<br>₹${rec.amount}</div>`);
+        } else {
+          chips.push(`<div class="m-chip unpaid">${MONTHS_SHORT[i]}<br>Due</div>`);
+        }
+      }
+      const dueCount = 12 - paidCount;
+      body.innerHTML = `
+        <div class="status-summary-grid">
+          <div class="status-pill">
+            <div class="sp-lbl">Total Paid</div>
+            <div class="sp-val" style="color:#16a34a;">${formatINR(paidTotal)}</div>
+          </div>
+          <div class="status-pill">
+            <div class="sp-lbl">Paid Months</div>
+            <div class="sp-val" style="color:#1e40af;">${paidCount} / 12</div>
+          </div>
+          <div class="status-pill">
+            <div class="sp-lbl">Pending</div>
+            <div class="sp-val" style="color:#dc2626;">${dueCount}</div>
+          </div>
+        </div>
+        <div style="font-size:0.75rem;font-weight:700;color:#475569;margin-top:4px;">${m.name} — ${selectedYear} Status (Monthly: ${formatINR(m.monthlyAmount)})</div>
+        <div class="month-grid-12">${chips.join("")}</div>
+      `;
+    }
+
     function init() {
       const ySel = document.getElementById("yearSelect");
       ySel.innerHTML = SUPPORTED_YEARS.map(y => `<option value="${y}">${y}</option>`).join("");
@@ -820,6 +1034,27 @@
       renderSettings();
     }
 
+    function renderPendingMonths() {
+      const sel = document.getElementById("pendingMemberSelect");
+      const box = document.getElementById("pendingMonthsContainer");
+      const mId = sel.value;
+      if (!mId) {
+        box.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">Select a member name above to view only their unpaid months for ${selectedYear}.</span>`;
+        return;
+      }
+      const yearObj = appData.payments[selectedYear] || {};
+      const unpaid = [];
+      for (let i = 0; i < 12; i++) {
+        const isPaid = !!(yearObj[i] && yearObj[i][mId]);
+        if (!isPaid) unpaid.push(MONTHS_SHORT[i]);
+      }
+      if (unpaid.length === 0) {
+        box.innerHTML = `<div class="chip-all-paid">✅ All 12 months paid for ${selectedYear}! No pending dues.</div>`;
+      } else {
+        box.innerHTML = unpaid.map(m => `<span class="chip-unpaid">${m}</span>`).join("");
+      }
+    }
+
     function renderDashboard() {
       const mPay = getMonthPayments(selectedYear, selectedMonth);
       let mCollected = 0, mPaidCount = 0, mTarget = 0;
@@ -851,6 +1086,14 @@
       document.getElementById("statYearLabel").textContent = `Year ${selectedYear}`;
       document.getElementById("statMembers").textContent = appData.members.length;
       document.getElementById("statMonthlyTarget").textContent = formatINR(mTarget);
+
+      // Populate pending-months checker dropdown
+      const pSel = document.getElementById("pendingMemberSelect");
+      const prevVal = pSel.value;
+      pSel.innerHTML = `<option value="">-- Select Member Name --</option>` +
+        appData.members.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+      if (appData.members.some(m => m.id === prevVal)) pSel.value = prevVal;
+      renderPendingMonths();
 
       const s = appData.settings;
       document.getElementById("bankDetailsDisplay").innerHTML = `
@@ -887,11 +1130,24 @@
     }
 
     function copyUpi() {
-      navigator.clipboard.writeText(appData.settings.upiId).then(() => {
-        showToast("UPI ID Copied!");
-      }).catch(() => {
-        showToast(appData.settings.upiId);
-      });
+      const upi = appData.settings.upiId;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(upi).then(() => {
+          showToast("UPI ID Copied! Paste in GPay/PhonePe/Paytm.");
+        }).catch(() => fallbackCopy(upi));
+      } else {
+        fallbackCopy(upi);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("UPI ID Copied! Paste in GPay/PhonePe/Paytm."); }
+      catch (e) { showToast(text); }
+      document.body.removeChild(ta);
     }
 
     function payCustomUPI() {
@@ -911,7 +1167,10 @@
       const waPhone = phoneRaw.length === 10 ? "91" + phoneRaw : phoneRaw;
       const customAmt = document.getElementById("customPayAmount").value;
       const amtText = customAmt && Number(customAmt) > 0 ? "₹" + customAmt : "₹" + (s.defaultAmount || 200);
-      const msg = `Hello ${s.adminName}, I have paid ${amtText} for ${s.fundName} (${MONTHS[selectedMonth]} ${selectedYear}). I am attaching the payment screenshot / UTR below for verification.`;
+      const selMemberId = document.getElementById("pendingMemberSelect").value;
+      const selMember = appData.members.find(m => m.id === selMemberId);
+      const who = selMember ? selMember.name : "a member";
+      const msg = `Hello ${s.adminName}, I (${who}) have paid ${amtText} for ${s.fundName} (${MONTHS[selectedMonth]} ${selectedYear}). I am attaching the payment screenshot / UTR below for verification.`;
       const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
       window.open(waUrl, "_blank");
     }
@@ -932,7 +1191,11 @@
 
       const el = document.getElementById("monthlyList");
       if (list.length === 0) {
-        el.innerHTML = `<p style="font-size:0.86rem;color:var(--muted);text-align:center;padding:14px;">No members found.</p>`;
+        if (filter === "unpaid" && appData.members.length > 0 && !q) {
+          el.innerHTML = `<p style="font-size:0.9rem;color:#15803d;font-weight:700;text-align:center;padding:18px;">🎉 Everyone has paid for ${MONTHS[selectedMonth]} ${selectedYear}!</p>`;
+        } else {
+          el.innerHTML = `<p style="font-size:0.86rem;color:var(--muted);text-align:center;padding:14px;">No members found.</p>`;
+        }
         return;
       }
 
