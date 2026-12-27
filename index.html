@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>V19 Fund RD</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="V19 Fund RD" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --primary-light: #dbeafe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+
+    /* Multicolor Gradient Text Accent */
+    .grad-text {
+      background: linear-gradient(90deg, #2563eb, #9333ea, #e11d48, #ea580c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+    .grad-text-light {
+      background: linear-gradient(90deg, #ffffff, #bfdbfe, #fbcfe8, #fef08a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.25);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .brand h1 { font-size: 1.2rem; line-height: 1.2; letter-spacing: -0.2px; }
+    .brand .dev-by { font-size: 0.75rem; color: #dbeafe; margin-top: 2px; font-weight: 500; }
+
+    .mode-btn {
+      border: 1.5px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .mode-btn.admin-active {
+      background: #16a34a;
+      border-color: #86efac;
+    }
+    .mode-btn:active { transform: scale(0.96); }
+
+    /* Main Container */
+    main { max-width: 960px; margin: 0 auto; padding: 14px; }
+
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Year / Month Selector Bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--card);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .filter-bar select, .filter-bar input {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+    }
+    .filter-bar select:focus, .filter-bar input:focus { border-color: var(--primary); }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--primary-dark); }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* UPI Pay Box */
+    .upi-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .bank-details {
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: #1e293b;
+      margin-bottom: 12px;
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #dbeafe;
+    }
+    .pay-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary-dark); border: 1.5px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+    .custom-pay-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .custom-pay-row input {
+      flex: 1;
+      min-width: 130px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #93c5fd;
+      font-size: 0.9rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* Member List Items */
+    .member-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 9px;
+      background: #fff;
+      transition: 0.15s;
+    }
+    .member-item.paid { border-left: 5px solid var(--success); background: #f0fdf4; }
+    .member-item.unpaid { border-left: 5px solid #cbd5e1; }
+    .member-info h4 { font-size: 0.96rem; font-weight: 700; color: var(--text); }
+    .member-info p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .member-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-paid { background: var(--success-bg); color: #166534; }
+    .badge-unpaid { background: var(--danger-bg); color: #991b1b; }
+    .badge-admin { background: #dcfce7; color: #166534; }
+    .badge-view { background: #e2e8f0; color: #334155; }
+
+    /* Ledger Table */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 720px; background: #fff; }
+    th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; }
+    th { background: var(--primary-dark); color: #fff; font-weight: 700; position: sticky; top: 0; }
+    td.name-col, th.name-col { text-align: left; padding-left: 10px; position: sticky; left: 0; background: #fff; z-index: 2; font-weight: 700; min-width: 155px; }
+    th.name-col { background: var(--primary-dark); z-index: 3; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr:nth-child(even) td.name-col { background: #f8fafc; }
+    tr.total-row td { background: #dbeafe !important; font-weight: 800; color: var(--primary-dark); border-top: 2px solid var(--primary); }
+    td.cell-paid { color: #15803d; font-weight: 700; }
+    td.cell-zero { color: #cbd5e1; }
+
+    /* Settings Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+
+    .lock-banner {
+      background: var(--warning-bg);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px 8px;
+      z-index: 50;
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex: 1;
+      max-width: 120px;
+    }
+    .nav-item span.ico { font-size: 1.2rem; }
+    .nav-item.active { color: var(--primary); background: var(--primary-light); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 1.05rem; font-weight: 800; }
+    .close-btn { border: none; background: #f1f5f9; width: 30px; height: 30px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    @media print {
+      header, nav.bottom-nav, .filter-bar, .no-print, .lock-banner, .upi-box { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .view-section { display: none !important; }
+      #tab-ledger { display: block !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .print-header { display: block !important; text-align: center; margin-bottom: 12px; }
+      table { font-size: 9pt; min-width: auto; }
+      th { background: #1e3a8a !important; color: #fff !important; -webkit-print-color-adjust: exact; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1 class="grad-text-light" id="headerFundName">V19 Fund RD</h1>
+        <div class="dev-by">Developed by Krishnendu</div>
+      </div>
+      <button class="mode-btn" id="modeToggleBtn" onclick="handleModeClick()">
+        🔒 View-Only
+      </button>
+    </div>
+  </header>
+
+  <div id="toast"></div>
+
+  <main>
+    <div class="filter-bar no-print">
+      <label style="font-size:0.8rem;font-weight:700;color:#475569;">Year:</label>
+      <select id="yearSelect" onchange="onDateChange()"></select>
+      <label style="font-size:0.8rem;font-weight:700;color:#475569;">Month:</label>
+      <select id="monthSelect" onchange="onDateChange()"></select>
+    </div>
+
+    <section id="tab-dashboard" class="view-section active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">This Month Collected</div>
+          <div class="stat-val grad-text" id="statMonthCollected">₹0</div>
+          <div class="stat-sub" id="statMonthCount">0 / 0 Paid</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">This Month Pending</div>
+          <div class="stat-val" style="color:var(--danger);" id="statMonthPending">₹0</div>
+          <div class="stat-sub" id="statMonthPendingCount">0 Unpaid</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Year Fund</div>
+          <div class="stat-val" id="statYearTotal">₹0</div>
+          <div class="stat-sub" id="statYearLabel">Year 2026</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Members</div>
+          <div class="stat-val" id="statMembers">0</div>
+          <div class="stat-sub">Monthly target: <span id="statMonthlyTarget">₹0</span></div>
+        </div>
+      </div>
+
+      <div class="card upi-box">
+        <div class="card-title">
+          <span class="grad-text">Pay Monthly RD via UPI</span>
+          <button class="btn btn-outline btn-sm" onclick="copyUpi()">Copy UPI</button>
+        </div>
+        <div class="bank-details" id="bankDetailsDisplay"></div>
+        <div class="pay-btns">
+          <a class="btn btn-primary" id="pay200Btn" href="#">Pay ₹200</a>
+          <a class="btn btn-success" id="pay300Btn" href="#">Pay ₹300</a>
+          <a class="btn btn-warning" id="pay500Btn" href="#">Pay ₹500</a>
+        </div>
+        <div class="custom-pay-row">
+          <input type="number" id="customPayAmount" placeholder="Enter custom amount (e.g. 500)" min="1" />
+          <button class="btn btn-primary" onclick="payCustomUPI()">Pay Custom (₹)</button>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn" style="width:100%;background:#16a34a;color:#fff;" onclick="sendWhatsAppConfirm()">
+            📲 Send Payment Confirmation on WhatsApp
+          </button>
+        </div>
+        <p style="font-size:0.74rem;color:#475569;margin-top:8px;">
+          Supports Google Pay, PhonePe, Paytm, BHIM & all UPI apps on Android & iPhone.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="dashRecentTitle">Recent Payments</span>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('monthly')">View All</button>
+        </div>
+        <div id="dashRecentList"></div>
+      </div>
+    </section>
+
+    <section id="tab-monthly" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span class="grad-text" id="monthlyHeading">Monthly Payment Tracker</span>
+          <span class="badge badge-view" id="monthlyRoleBadge">View-Only</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <input type="text" id="monthlySearch" placeholder="Search member name or phone..." oninput="renderMonthly()" style="flex:1;min-width:160px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;" />
+          <select id="monthlyFilter" onchange="renderMonthly()" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;font-weight:600;">
+            <option value="all">All</option>
+            <option value="paid">Paid</option>
+            <option value="unpaid">Unpaid</option>
+          </select>
+        </div>
+        <div id="monthlyList"></div>
+      </div>
+    </section>
+
+    <section id="tab-ledger" class="view-section">
+      <div class="print-header">
+        <h2 id="printFundName">V19 Fund RD</h2>
+        <p id="printSub">Annual Recurring Deposit Ledger | Developed by Krishnendu</p>
+      </div>
+      <div class="card">
+        <div class="card-title no-print">
+          <span class="grad-text" id="ledgerHeading">Annual Ledger (Jan–Dec)</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-success btn-sm" onclick="exportCSV()">Export CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="window.print()">Print A4</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="ledgerTableWrap"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="view-section">
+      <div class="lock-banner" id="settingsLockBanner">
+        <span>🔒 View-Only Mode active. Unlock Admin to edit or delete data.</span>
+        <button class="btn btn-warning btn-sm" onclick="handleModeClick()">Unlock Admin</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="grad-text">View Members (<span id="settingsMemberCount">0</span>)</span>
+          <div style="display:flex;gap:6px;" class="admin-only-ui">
+            <button class="btn btn-primary btn-sm" onclick="openMemberModal()">+ Add Member</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllMembers()">Clear All</button>
+          </div>
+        </div>
+        <div id="settingsMembersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="grad-text">Fund, Bank & UPI Settings</span></div>
+        <form onsubmit="saveSettings(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Fund Name</label>
+              <input type="text" id="setFundName" required />
+            </div>
+            <div class="form-group">
+              <label>Admin Name</label>
+              <input type="text" id="setAdminName" required />
+            </div>
+            <div class="form-group">
+              <label>Default Monthly RD (₹)</label>
+              <input type="number" id="setDefaultAmount" min="1" required />
+            </div>
+            <div class="form-group">
+              <label>Admin PIN (4–6 digits)</label>
+              <input type="password" id="setAdminPin" minlength="4" maxlength="8" required />
+            </div>
+            <div class="form-group">
+              <label>Bank Name</label>
+              <input type="text" id="setBankName" />
+            </div>
+            <div class="form-group">
+              <label>Bank Account Number</label>
+              <input type="text" id="setBankAccount" />
+            </div>
+            <div class="form-group">
+              <label>IFSC Code</label>
+              <input type="text" id="setIfsc" />
+            </div>
+            <div class="form-group">
+              <label>UPI ID (for GPay/PhonePe/Paytm)</label>
+              <input type="text" id="setUpiId" required />
+            </div>
+            <div class="form-group">
+              <label>Admin WhatsApp No (10 digits)</label>
+              <input type="tel" id="setAdminPhone" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary admin-only-ui" style="width:100%;margin-top:6px;">Save Settings</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="grad-text">Backup & Restore Data</span></div>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+          Download your latest JSON backup to share with friends or restore previous records safely.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="downloadBackup()">Download Backup (JSON)</button>
+          <label class="btn btn-outline admin-only-ui" style="cursor:pointer;">
+            Restore Backup (JSON)
+            <input type="file" accept=".json,application/json" onchange="restoreBackup(event)" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('dashboard')" id="nav-dashboard">
+      <span class="ico">🏠</span><span>Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('monthly')" id="nav-monthly">
+      <span class="ico">📅</span><span>Monthly</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('ledger')" id="nav-ledger">
+      <span class="ico">📊</span><span>Ledger</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('settings')" id="nav-settings">
+      <span class="ico">⚙️</span><span>Settings</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Admin Unlock</h3>
+        <button class="close-btn" onclick="closeModal('pinModal')">&times;</button>
+      </div>
+      <form onsubmit="submitPin(event)">
+        <div class="form-group">
+          <label>Enter Admin PIN (Default: 1234)</label>
+          <input type="password" id="pinInput" placeholder="Enter PIN" autofocus required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Admin Mode</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="memberModalTitle">Add Member</h3>
+        <button class="close-btn" onclick="closeModal('memberModal')">&times;</button>
+      </div>
+      <form onsubmit="saveMember(event)">
+        <input type="hidden" id="editMemberId" />
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="memName" required />
+        </div>
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="tel" id="memPhone" required />
+        </div>
+        <div class="form-group">
+          <label>Monthly RD Amount (₹)</label>
+          <input type="number" id="memAmount" min="1" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Member</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="paymentModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="paymentModalTitle">Record Payment</h3>
+        <button class="close-btn" onclick="closeModal('paymentModal')">&times;</button>
+      </div>
+      <form onsubmit="savePayment(event)">
+        <input type="hidden" id="payMemberId" />
+        <div class="form-group">
+          <label>Amount Paid (₹) — Custom amounts like 500 allowed</label>
+          <input type="number" id="payAmount" min="1" required />
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="payMethod">
+            <option value="Google Pay">Google Pay</option>
+            <option value="PhonePe">PhonePe</option>
+            <option value="Paytm">Paytm</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Payment Date</label>
+          <input type="date" id="payDate" required />
+        </div>
+        <div class="form-group">
+          <label>UTR / Reference No (Optional)</label>
+          <input type="text" id="payUtr" placeholder="e.g. 600512345678" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-success" style="flex:1;">Save Payment</button>
+          <button type="button" class="btn btn-danger" id="deletePayBtn" onclick="deletePayment()" style="display:none;">Remove</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "v19_fund_rd_tracker_v1";
+    const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const SUPPORTED_YEARS = [2025, 2026, 2027, 2028, 2029, 2030, 2031];
+
+    const DEFAULT_DATA = {
+      settings: {
+        fundName: "V19 Fund RD",
+        defaultAmount: 200,
+        adminName: "Krishnendu",
+        adminPin: "1234",
+        bankName: "West Bengal Gramin Bank",
+        bankAccount: "4000191010006225",
+        ifsc: "CBIN0R40012",
+        upiId: "kdasmohanta07-5@okicici",
+        adminPhone: "9832494474",
+        supportedYears: SUPPORTED_YEARS
+      },
+      members: [
+        { id: "m_1798355672005", name: "Arijit Talukdar", phone: "9832553707", monthlyAmount: 200 },
+        { id: "m_1798355716437", name: "Biswajit Dey", phone: "9832629705", monthlyAmount: 200 },
+        { id: "m_1798355755541", name: "Biswajit Das", phone: "9832056616", monthlyAmount: 200 },
+        { id: "m_1798355798877", name: "Chiranjit Singha", phone: "9734506350", monthlyAmount: 200 },
+        { id: "m_1798355840453", name: "Dipankar Choudhury", phone: "7478403552", monthlyAmount: 200 },
+        { id: "m_1798355884725", name: "Bishal Ghosh", phone: "9832053225", monthlyAmount: 200 },
+        { id: "m_1798355918909", name: "Prasenjit Ghosh", phone: "9832079761", monthlyAmount: 200 },
+        { id: "m_1798355963909", name: "Samir Singha Mampoo", phone: "9832655675", monthlyAmount: 200 },
+        { id: "m_1798356013013", name: "Shirsendu Bhattashali Pagla", phone: "9832092136", monthlyAmount: 200 },
+        { id: "m_1798356040069", name: "Krishnendu Das Mohanta", phone: "9832494474", monthlyAmount: 200 },
+        { id: "m_1798356087029", name: "Payel Ghosh", phone: "9609149070", monthlyAmount: 200 },
+        { id: "m_1798356128973", name: "Partha Majumder", phone: "9064369646", monthlyAmount: 200 }
+      ],
+      payments: { "2025": {}, "2026": {}, "2027": {}, "2028": {}, "2029": {}, "2030": {}, "2031": {} }
+    };
+
+    let appData = loadData();
+    let isAdmin = false;
+    let selectedYear = String(new Date().getFullYear());
+    if (!SUPPORTED_YEARS.includes(Number(selectedYear))) selectedYear = "2026";
+    let selectedMonth = String(new Date().getMonth());
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.settings.adminPin) parsed.settings.adminPin = "1234";
+          if (!parsed.payments) parsed.payments = {};
+          return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function formatINR(num) {
+      return "₹" + Number(num || 0).toLocaleString("en-IN");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function init() {
+      const ySel = document.getElementById("yearSelect");
+      ySel.innerHTML = SUPPORTED_YEARS.map(y => `<option value="${y}">${y}</option>`).join("");
+      ySel.value = selectedYear;
+
+      const mSel = document.getElementById("monthSelect");
+      mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+      mSel.value = selectedMonth;
+
+      renderAll();
+    }
+
+    function onDateChange() {
+      selectedYear = document.getElementById("yearSelect").value;
+      selectedMonth = document.getElementById("monthSelect").value;
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+      renderAll();
+    }
+
+    function handleModeClick() {
+      if (isAdmin) {
+        isAdmin = false;
+        showToast("Switched to View-Only Mode");
+        renderAll();
+      } else {
+        document.getElementById("pinInput").value = "";
+        openModal("pinModal");
+      }
+    }
+
+    function submitPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById("pinInput").value.trim();
+      const correct = String(appData.settings.adminPin || "1234");
+      if (entered === correct) {
+        isAdmin = true;
+        closeModal("pinModal");
+        showToast("Admin Mode Unlocked!");
+        renderAll();
+      } else {
+        showToast("Incorrect PIN!");
+      }
+    }
+
+    function getMonthPayments(year, monthIdx) {
+      if (!appData.payments[year]) return {};
+      return appData.payments[year][monthIdx] || {};
+    }
+
+    function renderAll() {
+      document.getElementById("headerFundName").textContent = appData.settings.fundName;
+      document.getElementById("printFundName").textContent = appData.settings.fundName;
+      document.getElementById("printSub").textContent = `Annual RD Ledger (${selectedYear}) | Developed by Krishnendu`;
+
+      const modeBtn = document.getElementById("modeToggleBtn");
+      modeBtn.className = "mode-btn" + (isAdmin ? " admin-active" : "");
+      modeBtn.innerHTML = isAdmin ? "🔓 Admin Mode" : "🔒 View-Only";
+
+      const roleBadge = document.getElementById("monthlyRoleBadge");
+      roleBadge.className = "badge " + (isAdmin ? "badge-admin" : "badge-view");
+      roleBadge.textContent = isAdmin ? "Admin Edit" : "View-Only";
+
+      document.getElementById("settingsLockBanner").style.display = isAdmin ? "none" : "flex";
+      document.querySelectorAll(".admin-only-ui").forEach(el => {
+        el.style.display = isAdmin ? "" : "none";
+      });
+
+      renderDashboard();
+      renderMonthly();
+      renderLedger();
+      renderSettings();
+    }
+
+    function renderDashboard() {
+      const mPay = getMonthPayments(selectedYear, selectedMonth);
+      let mCollected = 0, mPaidCount = 0, mTarget = 0;
+
+      appData.members.forEach(m => {
+        mTarget += Number(m.monthlyAmount || 0);
+        if (mPay[m.id]) {
+          mCollected += Number(mPay[m.id].amount || 0);
+          mPaidCount++;
+        }
+      });
+
+      let yTotal = 0;
+      const yearObj = appData.payments[selectedYear] || {};
+      Object.values(yearObj).forEach(monthData => {
+        Object.values(monthData || {}).forEach(rec => {
+          yTotal += Number(rec.amount || 0);
+        });
+      });
+
+      const pendingCount = Math.max(0, appData.members.length - mPaidCount);
+      const pendingAmt = Math.max(0, mTarget - mCollected);
+
+      document.getElementById("statMonthCollected").textContent = formatINR(mCollected);
+      document.getElementById("statMonthCount").textContent = `${mPaidCount} / ${appData.members.length} Paid`;
+      document.getElementById("statMonthPending").textContent = formatINR(pendingAmt);
+      document.getElementById("statMonthPendingCount").textContent = `${pendingCount} Unpaid`;
+      document.getElementById("statYearTotal").textContent = formatINR(yTotal);
+      document.getElementById("statYearLabel").textContent = `Year ${selectedYear}`;
+      document.getElementById("statMembers").textContent = appData.members.length;
+      document.getElementById("statMonthlyTarget").textContent = formatINR(mTarget);
+
+      const s = appData.settings;
+      document.getElementById("bankDetailsDisplay").innerHTML = `
+        <strong>Bank:</strong> ${s.bankName || "-"}<br>
+        <strong>A/C No:</strong> ${s.bankAccount || "-"} &nbsp;|&nbsp; <strong>IFSC:</strong> ${s.ifsc || "-"}<br>
+        <strong>UPI ID:</strong> <span style="color:var(--primary);font-weight:700;">${s.upiId}</span> &nbsp;|&nbsp; <strong>Admin:</strong> ${s.adminName}
+      `;
+      const makeUpi = (amt) => `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.adminName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("V19 Fund RD " + MONTHS_SHORT[selectedMonth] + " " + selectedYear)}`;
+      document.getElementById("pay200Btn").href = makeUpi(200);
+      document.getElementById("pay300Btn").href = makeUpi(300);
+      document.getElementById("pay500Btn").href = makeUpi(500);
+
+      document.getElementById("dashRecentTitle").textContent = `${MONTHS[selectedMonth]} ${selectedYear} Status`;
+      const paidEntries = appData.members
+        .filter(m => mPay[m.id])
+        .map(m => ({ m, p: mPay[m.id] }));
+
+      const recentEl = document.getElementById("dashRecentList");
+      if (paidEntries.length === 0) {
+        recentEl.innerHTML = `<p style="font-size:0.85rem;color:var(--muted);">No payments recorded for ${MONTHS[selectedMonth]} ${selectedYear} yet.</p>`;
+      } else {
+        recentEl.innerHTML = paidEntries.slice(0, 6).map(({ m, p }) => `
+          <div class="member-item paid">
+            <div class="member-info">
+              <h4>${m.name}</h4>
+              <p>${p.method} • ${p.date}${p.utr ? " • UTR: " + p.utr : ""}</p>
+            </div>
+            <div class="member-actions">
+              <span class="badge badge-paid">${formatINR(p.amount)}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function copyUpi() {
+      navigator.clipboard.writeText(appData.settings.upiId).then(() => {
+        showToast("UPI ID Copied!");
+      }).catch(() => {
+        showToast(appData.settings.upiId);
+      });
+    }
+
+    function payCustomUPI() {
+      const amt = Number(document.getElementById("customPayAmount").value);
+      if (!amt || amt <= 0) {
+        showToast("Enter a valid amount!");
+        return;
+      }
+      const s = appData.settings;
+      const url = `upi://pay?pa=${encodeURIComponent(s.upiId)}&pn=${encodeURIComponent(s.adminName)}&am=${amt}&cu=INR&tn=${encodeURIComponent("V19 Fund RD " + MONTHS_SHORT[selectedMonth] + " " + selectedYear)}`;
+      window.location.href = url;
+    }
+
+    function sendWhatsAppConfirm() {
+      const s = appData.settings;
+      const phoneRaw = (s.adminPhone || "9832494474").replace(/\D/g, "");
+      const waPhone = phoneRaw.length === 10 ? "91" + phoneRaw : phoneRaw;
+      const customAmt = document.getElementById("customPayAmount").value;
+      const amtText = customAmt && Number(customAmt) > 0 ? "₹" + customAmt : "₹" + (s.defaultAmount || 200);
+      const msg = `Hello ${s.adminName}, I have paid ${amtText} for ${s.fundName} (${MONTHS[selectedMonth]} ${selectedYear}). I am attaching the payment screenshot / UTR below for verification.`;
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    function renderMonthly() {
+      document.getElementById("monthlyHeading").textContent = `${MONTHS[selectedMonth]} ${selectedYear} Tracker`;
+      const q = (document.getElementById("monthlySearch").value || "").toLowerCase();
+      const filter = document.getElementById("monthlyFilter").value;
+      const mPay = getMonthPayments(selectedYear, selectedMonth);
+
+      const list = appData.members.filter(m => {
+        const matchText = m.name.toLowerCase().includes(q) || (m.phone || "").includes(q);
+        const isPaid = !!mPay[m.id];
+        if (filter === "paid" && !isPaid) return false;
+        if (filter === "unpaid" && isPaid) return false;
+        return matchText;
+      });
+
+      const el = document.getElementById("monthlyList");
+      if (list.length === 0) {
+        el.innerHTML = `<p style="font-size:0.86rem;color:var(--muted);text-align:center;padding:14px;">No members found.</p>`;
+        return;
+      }
+
+      el.innerHTML = list.map(m => {
+        const p = mPay[m.id];
+        return `
+          <div class="member-item ${p ? "paid" : "unpaid"}">
+            <div class="member-info">
+              <h4>${m.name}</h4>
+              <p>${m.phone} • Target: ${formatINR(m.monthlyAmount)}${p ? ` • Paid on ${p.date} (${p.method})` : ""}</p>
+            </div>
+            <div class="member-actions">
+              ${p
+                ? `<span class="badge badge-paid">${formatINR(p.amount)}</span>`
+                : `<span class="badge badge-unpaid">Unpaid</span>`
+              }
+              ${isAdmin
+                ? `<button class="btn ${p ? "btn-outline" : "btn-primary"} btn-sm" onclick="openPaymentModal('${m.id}')">${p ? "Edit" : "Mark Paid"}</button>`
+                : ""
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLedger() {
+      document.getElementById("ledgerHeading").textContent = `Annual Ledger (${selectedYear})`;
+      const yearObj = appData.payments[selectedYear] || {};
+      const monthTotals = new Array(12).fill(0);
+      let grandTotal = 0;
+
+      let html = `<table><thead><tr><th class="name-col">Member Name</th>`;
+      MONTHS_SHORT.forEach(m => { html += `<th>${m}</th>`; });
+      html += `<th>Total</th></tr></thead><tbody>`;
+
+      appData.members.forEach(m => {
+        let rowTot = 0;
+        html += `<tr><td class="name-col">${m.name}</td>`;
+        for (let i = 0; i < 12; i++) {
+          const rec = yearObj[i] && yearObj[i][m.id];
+          const amt = rec ? Number(rec.amount || 0) : 0;
+          rowTot += amt;
+          monthTotals[i] += amt;
+          html += `<td class="${amt > 0 ? "cell-paid" : "cell-zero"}">${amt > 0 ? "₹" + amt : "—"}</td>`;
+        }
+        grandTotal += rowTot;
+        html += `<td style="font-weight:800;color:var(--primary-dark);">${formatINR(rowTot)}</td></tr>`;
+      });
+
+      html += `<tr class="total-row"><td class="name-col">Monthly Total</td>`;
+      monthTotals.forEach(t => { html += `<td>${t > 0 ? "₹" + t : "—"}</td>`; });
+      html += `<td>${formatINR(grandTotal)}</td></tr></tbody></table>`;
+
+      document.getElementById("ledgerTableWrap").innerHTML = html;
+    }
+
+    function renderSettings() {
+      const s = appData.settings;
+      document.getElementById("setFundName").value = s.fundName || "";
+      document.getElementById("setAdminName").value = s.adminName || "";
+      document.getElementById("setDefaultAmount").value = s.defaultAmount || 200;
+      document.getElementById("setAdminPin").value = s.adminPin || "1234";
+      document.getElementById("setBankName").value = s.bankName || "";
+      document.getElementById("setBankAccount").value = s.bankAccount || "";
+      document.getElementById("setIfsc").value = s.ifsc || "";
+      document.getElementById("setUpiId").value = s.upiId || "";
+      document.getElementById("setAdminPhone").value = s.adminPhone || "9832494474";
+
+      ["setFundName","setAdminName","setDefaultAmount","setAdminPin","setBankName","setBankAccount","setIfsc","setUpiId","setAdminPhone"].forEach(id => {
+        document.getElementById(id).disabled = !isAdmin;
+      });
+
+      document.getElementById("settingsMemberCount").textContent = appData.members.length;
+      const listEl = document.getElementById("settingsMembersList");
+      if (appData.members.length === 0) {
+        listEl.innerHTML = `<p style="font-size:0.85rem;color:var(--muted);">No members added yet.</p>`;
+        return;
+      }
+      listEl.innerHTML = appData.members.map((m, idx) => `
+        <div class="member-item">
+          <div class="member-info">
+            <h4>${idx + 1}. ${m.name}</h4>
+            <p>Phone: ${m.phone} • Monthly: ${formatINR(m.monthlyAmount)}</p>
+          </div>
+          ${isAdmin ? `
+            <div class="member-actions">
+              <button class="btn btn-outline btn-sm" onclick="openMemberModal('${m.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteMember('${m.id}')">Delete</button>
+            </div>
+          ` : `<span class="badge badge-view">Read-Only</span>`}
+        </div>
+      `).join("");
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openMemberModal(memberId = "") {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      document.getElementById("editMemberId").value = memberId;
+      if (memberId) {
+        const m = appData.members.find(x => x.id === memberId);
+        document.getElementById("memberModalTitle").textContent = "Edit Member";
+        document.getElementById("memName").value = m.name;
+        document.getElementById("memPhone").value = m.phone;
+        document.getElementById("memAmount").value = m.monthlyAmount;
+      } else {
+        document.getElementById("memberModalTitle").textContent = "Add New Member";
+        document.getElementById("memName").value = "";
+        document.getElementById("memPhone").value = "";
+        document.getElementById("memAmount").value = appData.settings.defaultAmount || 200;
+      }
+      openModal("memberModal");
+    }
+
+    function saveMember(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = document.getElementById("editMemberId").value;
+      const name = document.getElementById("memName").value.trim();
+      const phone = document.getElementById("memPhone").value.trim();
+      const monthlyAmount = Number(document.getElementById("memAmount").value);
+
+      if (id) {
+        const m = appData.members.find(x => x.id === id);
+        if (m) { m.name = name; m.phone = phone; m.monthlyAmount = monthlyAmount; }
+        showToast("Member Updated!");
+      } else {
+        appData.members.push({ id: "m_" + Date.now(), name, phone, monthlyAmount });
+        showToast("Member Added!");
+      }
+      saveData();
+      closeModal("memberModal");
+      renderAll();
+    }
+
+    function deleteMember(id) {
+      if (!isAdmin) return;
+      if (!confirm("Are you sure you want to delete this member?")) return;
+      appData.members = appData.members.filter(x => x.id !== id);
+      saveData();
+      showToast("Member Deleted!");
+      renderAll();
+    }
+
+    function clearAllMembers() {
+      if (!isAdmin) return;
+      if (!confirm("Delete ALL members? You can restore from backup later.")) return;
+      appData.members = [];
+      saveData();
+      showToast("All Members Cleared!");
+      renderAll();
+    }
+
+    function openPaymentModal(memberId) {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      const m = appData.members.find(x => x.id === memberId);
+      const existing = getMonthPayments(selectedYear, selectedMonth)[memberId];
+
+      document.getElementById("payMemberId").value = memberId;
+      document.getElementById("paymentModalTitle").textContent = `${m.name} (${MONTHS_SHORT[selectedMonth]} ${selectedYear})`;
+      document.getElementById("payAmount").value = existing ? existing.amount : m.monthlyAmount;
+      document.getElementById("payMethod").value = existing ? existing.method : "Google Pay";
+      document.getElementById("payDate").value = existing ? existing.date : new Date().toISOString().slice(0, 10);
+      document.getElementById("payUtr").value = existing ? (existing.utr || "") : "";
+      document.getElementById("deletePayBtn").style.display = existing ? "inline-flex" : "none";
+      openModal("paymentModal");
+    }
+
+    function savePayment(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const memberId = document.getElementById("payMemberId").value;
+      if (!appData.payments[selectedYear]) appData.payments[selectedYear] = {};
+      if (!appData.payments[selectedYear][selectedMonth]) appData.payments[selectedYear][selectedMonth] = {};
+
+      appData.payments[selectedYear][selectedMonth][memberId] = {
+        amount: Number(document.getElementById("payAmount").value),
+        method: document.getElementById("payMethod").value,
+        date: document.getElementById("payDate").value,
+        utr: document.getElementById("payUtr").value.trim(),
+        ts: Date.now()
+      };
+      saveData();
+      closeModal("paymentModal");
+      showToast("Payment Saved!");
+      renderAll();
+    }
+
+    function deletePayment() {
+      if (!isAdmin) return;
+      const memberId = document.getElementById("payMemberId").value;
+      if (appData.payments[selectedYear] && appData.payments[selectedYear][selectedMonth]) {
+        delete appData.payments[selectedYear][selectedMonth][memberId];
+      }
+      saveData();
+      closeModal("paymentModal");
+      showToast("Payment Removed!");
+      renderAll();
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      appData.settings.fundName = document.getElementById("setFundName").value.trim();
+      appData.settings.adminName = document.getElementById("setAdminName").value.trim();
+      appData.settings.defaultAmount = Number(document.getElementById("setDefaultAmount").value);
+      appData.settings.adminPin = document.getElementById("setAdminPin").value.trim();
+      appData.settings.bankName = document.getElementById("setBankName").value.trim();
+      appData.settings.bankAccount = document.getElementById("setBankAccount").value.trim();
+      appData.settings.ifsc = document.getElementById("setIfsc").value.trim();
+      appData.settings.upiId = document.getElementById("setUpiId").value.trim();
+      appData.settings.adminPhone = document.getElementById("setAdminPhone").value.trim();
+      saveData();
+      showToast("Settings Saved!");
+      renderAll();
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const d = new Date().toISOString().slice(0, 10);
+      a.download = `V19_Fund_RD_Backup_${d}.json`;
+      a.click();
+      showToast("Backup Downloaded!");
+    }
+
+    function restoreBackup(e) {
+      if (!isAdmin) return;
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed && Array.isArray(parsed.members)) {
+            if (!parsed.settings) parsed.settings = appData.settings;
+            if (!parsed.settings.adminPin) parsed.settings.adminPin = appData.settings.adminPin || "1234";
+            if (!parsed.payments) parsed.payments = {};
+            appData = parsed;
+            saveData();
+            showToast("Backup Restored Successfully!");
+            renderAll();
+          } else {
+            showToast("Invalid Backup File!");
+          }
+        } catch (err) {
+          showToast("Failed to read JSON file!");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const yearObj = appData.payments[selectedYear] || {};
+      let csv = `Member Name,Phone,${MONTHS_SHORT.join(",")},Total Paid\n`;
+      appData.members.forEach(m => {
+        let tot = 0;
+        const cols = [];
+        for (let i = 0; i < 12; i++) {
+          const amt = (yearObj[i] && yearObj[i][m.id]) ? Number(yearObj[i][m.id].amount || 0) : 0;
+          tot += amt;
+          cols.push(amt);
+        }
+        csv += `"${m.name}","${m.phone}",${cols.join(",")},${tot}\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `V19_Fund_RD_Ledger_${selectedYear}.csv`;
+      a.click();
+      showToast("CSV Exported!");
+    }
+
+    init();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered:', reg.scope))
+          .catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
