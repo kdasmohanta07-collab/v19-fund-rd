@@ -739,8 +739,8 @@
           <span class="grad-text">👤 My Status (Full Year Record)</span>
         </div>
         <div class="form-group" style="margin-bottom:8px;">
-          <select id="myStatusMemberSelect" onchange="renderMyStatus()" style="width:100%;padding:9px 11px;border-radius:9px;border:1.5px solid #93c5fd;font-size:0.9rem;font-weight:700;background:#fff;">
-            <option value="">-- Select Your Name to Check Status --</option>
+          <select id="myStatusMemberSelect" onchange="renderMyStatus()" style="width:100%;padding:8px 10px;border-radius:9px;border:1.5px solid #93c5fd;font-size:0.86rem;font-weight:600;background:#fff;color:#0f172a;">
+            <option value="">Select Member Name</option>
           </select>
         </div>
         <div id="myStatusBody">
@@ -752,12 +752,6 @@
         <div class="card-title">
           <span class="grad-text">Pay Monthly RD via UPI</span>
           <button class="btn btn-primary btn-sm" onclick="copyUpi()">📋 Copy UPI ID</button>
-        </div>
-
-        <div class="pending-checker">
-          <label for="pendingMemberSelect">Check Your Pending Months (Paid months auto-hidden):</label>
-          <select id="pendingMemberSelect" onchange="renderPendingMonths()"></select>
-          <div id="pendingMonthsContainer" class="pending-months-chips"></div>
         </div>
 
         <div class="qr-section">
@@ -1467,6 +1461,7 @@
     function renderPendingMonths() {
       const sel = document.getElementById("pendingMemberSelect");
       const box = document.getElementById("pendingMonthsContainer");
+      if (!sel || !box) return;
       const mId = sel.value;
       if (!mId) {
         box.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">Select a member name above to view only their unpaid months for ${selectedYear}.</span>`;
@@ -1517,13 +1512,15 @@
       document.getElementById("statMembers").textContent = appData.members.length;
       document.getElementById("statMonthlyTarget").textContent = formatINR(mTarget);
 
-      // Populate pending-months checker dropdown
-      const pSel = document.getElementById("pendingMemberSelect");
-      const prevVal = pSel.value;
-      pSel.innerHTML = `<option value="">-- Select Member Name --</option>` +
-        appData.members.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
-      if (appData.members.some(m => m.id === prevVal)) pSel.value = prevVal;
-      renderPendingMonths();
+      // Populate My Status dropdown (fixes empty dropdown bug!)
+      const mySel = document.getElementById("myStatusMemberSelect");
+      if (mySel) {
+        const prevMyVal = mySel.value;
+        mySel.innerHTML = `<option value="">Select Member Name</option>` +
+          appData.members.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+        if (appData.members.some(m => m.id === prevMyVal)) mySel.value = prevMyVal;
+        renderMyStatus();
+      }
 
       const s = appData.settings;
       const qut = document.getElementById("qrUpiText"); if (qut) qut.textContent = s.upiId;
@@ -1599,7 +1596,7 @@
       const waPhone = phoneRaw.length === 10 ? "91" + phoneRaw : phoneRaw;
       const customAmt = document.getElementById("customPayAmount").value;
       const amtText = customAmt && Number(customAmt) > 0 ? "₹" + customAmt : "₹" + (s.defaultAmount || 200);
-      const selMemberId = document.getElementById("pendingMemberSelect").value;
+      const mySelEl = document.getElementById("myStatusMemberSelect"); const selMemberId = mySelEl ? mySelEl.value : "";
       const selMember = appData.members.find(m => m.id === selMemberId);
       const who = selMember ? selMember.name : "a member";
       const msg = `Hello ${s.adminName}, I (${who}) have paid ${amtText} for ${s.fundName} (${MONTHS[selectedMonth]} ${selectedYear}). I am attaching the payment screenshot / UTR below for verification.`;
