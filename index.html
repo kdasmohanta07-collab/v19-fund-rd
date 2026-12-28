@@ -537,6 +537,149 @@
     .approval-info p { font-size: 0.78rem; color: #92400e; margin-top: 2px; }
     .approval-actions { display: flex; gap: 6px; }
 
+
+    /* === Single-Screen / No-Scroll App Shell === */
+    html, body {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    header {
+      flex-shrink: 0;
+      position: relative !important;
+      padding: 10px 12px !important;
+    }
+    .brand h1 { font-size: 1.05rem !important; }
+    .brand .dev-by { font-size: 0.68rem !important; }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 10px !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .filter-bar {
+      flex-shrink: 0;
+      margin-bottom: 8px !important;
+      padding: 6px 10px !important;
+      gap: 6px !important;
+    }
+    .filter-bar select, .filter-bar input {
+      padding: 5px 8px !important;
+      font-size: 0.82rem !important;
+    }
+    .view-section {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+    /* Compact Dashboard so everything fits on ONE screen */
+    #tab-dashboard .stats-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 6px !important;
+      margin-bottom: 8px !important;
+    }
+    #tab-dashboard .stat-card {
+      padding: 7px 5px !important;
+      text-align: center;
+      border-radius: 10px !important;
+    }
+    #tab-dashboard .stat-label {
+      font-size: 0.6rem !important;
+      line-height: 1.1;
+    }
+    #tab-dashboard .stat-val {
+      font-size: 0.95rem !important;
+      margin-top: 2px !important;
+    }
+    #tab-dashboard .stat-sub {
+      font-size: 0.6rem !important;
+      margin-top: 1px !important;
+    }
+    #tab-dashboard .card {
+      padding: 10px !important;
+      margin-bottom: 8px !important;
+      border-radius: 12px !important;
+    }
+    #tab-dashboard .card-title {
+      font-size: 0.88rem !important;
+      margin-bottom: 6px !important;
+    }
+    #tab-dashboard .qr-section {
+      padding: 8px !important;
+      margin-bottom: 6px !important;
+    }
+    #tab-dashboard .qr-thumb {
+      width: 115px !important;
+      height: 115px !important;
+      margin: 4px auto 6px !important;
+    }
+    #tab-dashboard .month-grid-12 {
+      grid-template-columns: repeat(6, 1fr) !important;
+      gap: 4px !important;
+      margin-top: 6px !important;
+    }
+    #tab-dashboard .m-chip {
+      padding: 4px 2px !important;
+      font-size: 0.65rem !important;
+      border-radius: 6px !important;
+    }
+    #tab-dashboard .status-summary-grid {
+      gap: 5px !important;
+      margin: 6px 0 !important;
+    }
+    #tab-dashboard .status-pill {
+      padding: 5px 4px !important;
+    }
+    #tab-dashboard .status-pill .sp-val {
+      font-size: 0.85rem !important;
+    }
+    #tab-dashboard .bank-details {
+      font-size: 0.72rem !important;
+      padding: 6px 8px !important;
+      margin-bottom: 6px !important;
+    }
+    #tab-dashboard .gpay-tip {
+      font-size: 0.7rem !important;
+      padding: 6px 8px !important;
+      margin-bottom: 6px !important;
+    }
+    #tab-dashboard .pay-btns {
+      gap: 5px !important;
+    }
+    #tab-dashboard .pay-btns .btn {
+      flex: 1;
+      padding: 7px 6px !important;
+      font-size: 0.76rem !important;
+    }
+    #tab-dashboard .custom-pay-row {
+      margin-top: 6px !important;
+      gap: 6px !important;
+    }
+    #tab-dashboard .custom-pay-row input {
+      padding: 6px 8px !important;
+      font-size: 0.8rem !important;
+    }
+    nav.bottom-nav {
+      flex-shrink: 0;
+      position: relative !important;
+      padding: 5px 4px 6px !important;
+    }
+    @media (max-width: 480px) {
+      #tab-dashboard .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+    }
+
   </style>
 </head>
 <body>
