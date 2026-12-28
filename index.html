@@ -935,6 +935,8 @@
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     const STORAGE_KEY = "v19_fund_rd_tracker_v1";
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -978,6 +980,50 @@
     if (!SUPPORTED_YEARS.includes(Number(selectedYear))) selectedYear = "2026";
     let selectedMonth = String(new Date().getMonth());
 
+
+    // 🔥 Firebase Realtime Database Configuration (V19 Fund RD)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDEEUqDv9JX-5PSZsZX3peh-ICw8puuj6g",
+      authDomain: "v19-fund-rd.firebaseapp.com",
+      databaseURL: "https://v19-fund-rd-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "v19-fund-rd",
+      storageBucket: "v19-fund-rd.firebasestorage.app",
+      messagingSenderId: "560646639326",
+      appId: "1:560646639326:web:b2666adc06b3821c3ffc4f"
+    };
+
+    let fbDb = null;
+    try {
+      if (typeof firebase !== "undefined") {
+        firebase.initializeApp(firebaseConfig);
+        fbDb = firebase.database();
+      }
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    function syncFromFirebase() {
+      if (!fbDb) return;
+      fbDb.ref("v19_fund_rd_data").on("value", (snapshot) => {
+        const val = snapshot.val();
+        if (val && typeof val === "object") {
+          if (!val.settings) val.settings = DEFAULT_DATA.settings;
+          if (!val.settings.adminPin) val.settings.adminPin = "1234";
+          if (!val.members) val.members = [];
+          if (!val.payments) val.payments = {};
+          if (!Array.isArray(val.pendingApprovals)) {
+            val.pendingApprovals = val.pendingApprovals ? Object.values(val.pendingApprovals) : [];
+          }
+          appData = val;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          renderAll();
+        } else {
+          // First time: push local/default data to cloud
+          fbDb.ref("v19_fund_rd_data").set(appData);
+        }
+      });
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -994,6 +1040,12 @@
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (fbDb) {
+        fbDb.ref("v19_fund_rd_data").set(appData).catch(e => {
+          console.error("Firebase save error:", e);
+          showToast("Offline: Saved locally. Will sync when online.");
+        });
+      }
     }
 
     function formatINR(num) {
@@ -1094,6 +1146,7 @@
       mSel.value = selectedMonth;
 
       renderAll();
+      syncFromFirebase();
     }
 
     function onDateChange() {
