@@ -490,6 +490,53 @@
     .m-chip.paid { background: #dcfce7; color: #166534; border-color: #86efac; }
     .m-chip.unpaid { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
+
+    .qr-section {
+      background: #fff;
+      border: 1.5px solid #dbeafe;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .qr-thumb {
+      width: 175px;
+      height: 175px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      margin: 6px auto 8px;
+      display: block;
+      cursor: pointer;
+    }
+    .m-chip.pending {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .m-chip.unpaid-clickable {
+      cursor: pointer;
+    }
+    .m-chip.unpaid-clickable:active {
+      transform: scale(0.95);
+    }
+    .approval-item {
+      border: 1.5px solid #fcd34d;
+      background: #fffbeb;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .approval-info h4 { font-size: 0.94rem; font-weight: 800; color: #78350f; }
+    .approval-info p { font-size: 0.78rem; color: #92400e; margin-top: 2px; }
+    .approval-actions { display: flex; gap: 6px; }
+
   </style>
 </head>
 <body>
@@ -570,6 +617,21 @@
           <div id="pendingMonthsContainer" class="pending-months-chips"></div>
         </div>
 
+        <div class="qr-section">
+          <div style="font-size:0.86rem;font-weight:800;color:#1e3a8a;">Scan QR Code to Pay (Instant & Easy)</div>
+          <img src="qr.png" alt="GPay QR Code" class="qr-thumb" onclick="openModal('qrModal')" onerror="this.style.display='none';document.getElementById('qrFallbackText').style.display='block';" />
+          <div id="qrFallbackText" style="display:none;font-size:0.78rem;color:#64748b;padding:10px;background:#f8fafc;border-radius:8px;margin:6px 0;">
+            Upload your QR image as <strong>qr.png</strong> in GitHub to display it here.
+          </div>
+          <div style="font-size:0.78rem;color:#475569;margin-bottom:8px;">
+            UPI ID: <strong id="qrUpiText">kdasmohanta07-3@oksbi</strong>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="copyUpi()">📋 Copy UPI ID</button>
+            <button class="btn btn-outline btn-sm" onclick="openModal('qrModal')">🔍 View Full QR</button>
+          </div>
+        </div>
+
         <div class="bank-details" id="bankDetailsDisplay"></div>
 
         <div class="gpay-tip">
@@ -605,6 +667,16 @@
     </section>
 
     <section id="tab-monthly" class="view-section">
+      <div class="card" id="pendingApprovalsCard" style="display:none;">
+        <div class="card-title">
+          <span style="color:#b45309;">⏳ Pending Member Approvals (<span id="pendingApprovalCount">0</span>)</span>
+        </div>
+        <p style="font-size:0.78rem;color:#78350f;margin-bottom:10px;">
+          Check receipt/UTR or bank SMS, then click <strong>Approve</strong> to add to the official Annual Ledger.
+        </p>
+        <div id="pendingApprovalsList"></div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span class="grad-text" id="monthlyHeading">Monthly Payment Tracker</span>
@@ -811,6 +883,58 @@
     </div>
   </div>
 
+
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal" style="text-align:center;">
+      <div class="modal-head">
+        <h3>Scan & Pay via UPI</h3>
+        <button class="close-btn" onclick="closeModal('qrModal')">&times;</button>
+      </div>
+      <img src="qr.png" alt="Full QR Code" style="width:100%;max-width:300px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px;" />
+      <p style="font-size:0.84rem;font-weight:700;color:#1e3a8a;margin-bottom:10px;" id="modalUpiText">UPI ID: kdasmohanta07-3@oksbi</p>
+      <button class="btn btn-primary" style="width:100%;" onclick="copyUpi()">📋 Copy UPI ID</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="selfPayModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="selfPayModalTitle">Submit Payment Proof</h3>
+        <button class="close-btn" onclick="closeModal('selfPayModal')">&times;</button>
+      </div>
+      <form onsubmit="submitSelfPayment(event)">
+        <input type="hidden" id="spMemberId" />
+        <input type="hidden" id="spMonthIdx" />
+        <p style="font-size:0.78rem;color:#64748b;margin-bottom:10px;">
+          This will be marked as <strong>Pending Approval</strong>. Once Admin verifies your receipt, it will appear in the official Ledger.
+        </p>
+        <div class="form-group">
+          <label>Amount Paid (₹)</label>
+          <input type="number" id="spAmount" min="1" required />
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="spMethod">
+            <option value="Google Pay">Google Pay</option>
+            <option value="PhonePe">PhonePe</option>
+            <option value="Paytm">Paytm</option>
+            <option value="UPI / QR">UPI / QR</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Payment Date</label>
+          <input type="date" id="spDate" required />
+        </div>
+        <div class="form-group">
+          <label>UTR / Transaction ID (Recommended)</label>
+          <input type="text" id="spUtr" placeholder="e.g. 600512345678" required />
+        </div>
+        <button type="submit" class="btn btn-warning" style="width:100%;">Submit for Admin Approval</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "v19_fund_rd_tracker_v1";
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -826,7 +950,7 @@
         bankName: "West Bengal Gramin Bank",
         bankAccount: "4000191010006225",
         ifsc: "CBIN0R40012",
-        upiId: "kdasmohanta07-5@okicici",
+        upiId: "kdasmohanta07-3@oksbi",
         adminPhone: "9832494474",
         supportedYears: SUPPORTED_YEARS
       },
@@ -844,7 +968,8 @@
         { id: "m_1798356087029", name: "Payel Ghosh", phone: "9609149070", monthlyAmount: 200 },
         { id: "m_1798356128973", name: "Partha Majumder", phone: "9064369646", monthlyAmount: 200 }
       ],
-      payments: { "2025": {}, "2026": {}, "2027": {}, "2028": {}, "2029": {}, "2030": {}, "2031": {} }
+      payments: { "2025": {}, "2026": {}, "2027": {}, "2028": {}, "2029": {}, "2030": {}, "2031": {} },
+      pendingApprovals: []
     };
 
     let appData = loadData();
@@ -860,6 +985,7 @@
           const parsed = JSON.parse(raw);
           if (!parsed.settings.adminPin) parsed.settings.adminPin = "1234";
           if (!parsed.payments) parsed.payments = {};
+          if (!Array.isArray(parsed.pendingApprovals)) parsed.pendingApprovals = [];
           return parsed;
         }
       } catch (e) {}
@@ -923,14 +1049,18 @@
       const yearObj = appData.payments[selectedYear] || {};
       let paidCount = 0, paidTotal = 0;
       const chips = [];
+      const pendingList = appData.pendingApprovals || [];
       for (let i = 0; i < 12; i++) {
         const rec = yearObj[i] && yearObj[i][mId];
+        const pend = pendingList.find(p => p.year === selectedYear && String(p.monthIdx) === String(i) && p.memberId === mId);
         if (rec) {
           paidCount++;
           paidTotal += Number(rec.amount || 0);
           chips.push(`<div class="m-chip paid">${MONTHS_SHORT[i]}<br>₹${rec.amount}</div>`);
+        } else if (pend) {
+          chips.push(`<div class="m-chip pending">${MONTHS_SHORT[i]}<br>Pending</div>`);
         } else {
-          chips.push(`<div class="m-chip unpaid">${MONTHS_SHORT[i]}<br>Due</div>`);
+          chips.push(`<div class="m-chip unpaid unpaid-clickable" onclick="openSelfPayModal('${mId}', ${i})">${MONTHS_SHORT[i]}<br>Mark Paid</div>`);
         }
       }
       const dueCount = 12 - paidCount;
@@ -1010,6 +1140,109 @@
       return appData.payments[year][monthIdx] || {};
     }
 
+
+    function openSelfPayModal(memberId, monthIdx) {
+      const m = appData.members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById("spMemberId").value = memberId;
+      document.getElementById("spMonthIdx").value = monthIdx;
+      document.getElementById("selfPayModalTitle").textContent = `${m.name} — ${MONTHS_SHORT[monthIdx]} ${selectedYear}`;
+      document.getElementById("spAmount").value = m.monthlyAmount || appData.settings.defaultAmount || 200;
+      document.getElementById("spMethod").value = "Google Pay";
+      document.getElementById("spDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("spUtr").value = "";
+      openModal("selfPayModal");
+    }
+
+    function submitSelfPayment(e) {
+      e.preventDefault();
+      const memberId = document.getElementById("spMemberId").value;
+      const monthIdx = document.getElementById("spMonthIdx").value;
+      const amount = Number(document.getElementById("spAmount").value);
+      const method = document.getElementById("spMethod").value;
+      const date = document.getElementById("spDate").value;
+      const utr = document.getElementById("spUtr").value.trim();
+
+      if (!Array.isArray(appData.pendingApprovals)) appData.pendingApprovals = [];
+      appData.pendingApprovals = appData.pendingApprovals.filter(
+        p => !(p.year === selectedYear && String(p.monthIdx) === String(monthIdx) && p.memberId === memberId)
+      );
+      appData.pendingApprovals.push({
+        id: "pa_" + Date.now(),
+        year: selectedYear,
+        monthIdx: Number(monthIdx),
+        memberId,
+        amount,
+        method,
+        date,
+        utr,
+        ts: Date.now()
+      });
+      saveData();
+      closeModal("selfPayModal");
+      showToast("Submitted! Waiting for Admin approval.");
+      renderAll();
+    }
+
+    function renderPendingApprovals() {
+      const card = document.getElementById("pendingApprovalsCard");
+      const listEl = document.getElementById("pendingApprovalsList");
+      const countEl = document.getElementById("pendingApprovalCount");
+      if (!card || !listEl || !countEl) return;
+
+      const list = appData.pendingApprovals || [];
+      if (!isAdmin || list.length === 0) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      countEl.textContent = list.length;
+      listEl.innerHTML = list.map(p => {
+        const m = appData.members.find(x => x.id === p.memberId);
+        const name = m ? m.name : "Unknown Member";
+        return `
+          <div class="approval-item">
+            <div class="approval-info">
+              <h4>${name} — ${MONTHS_SHORT[p.monthIdx]} ${p.year}</h4>
+              <p><strong>${formatINR(p.amount)}</strong> • ${p.method} • ${p.date}${p.utr ? " • UTR: <strong>" + p.utr + "</strong>" : ""}</p>
+            </div>
+            <div class="approval-actions">
+              <button class="btn btn-success btn-sm" onclick="approvePayment('${p.id}')">✓ Approve</button>
+              <button class="btn btn-danger btn-sm" onclick="rejectPayment('${p.id}')">✕ Reject</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function approvePayment(approvalId) {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      const p = (appData.pendingApprovals || []).find(x => x.id === approvalId);
+      if (!p) return;
+      if (!appData.payments[p.year]) appData.payments[p.year] = {};
+      if (!appData.payments[p.year][p.monthIdx]) appData.payments[p.year][p.monthIdx] = {};
+      appData.payments[p.year][p.monthIdx][p.memberId] = {
+        amount: Number(p.amount),
+        method: p.method,
+        date: p.date,
+        utr: p.utr || "",
+        ts: Date.now()
+      };
+      appData.pendingApprovals = appData.pendingApprovals.filter(x => x.id !== approvalId);
+      saveData();
+      showToast("Approved & Added to Ledger!");
+      renderAll();
+    }
+
+    function rejectPayment(approvalId) {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      if (!confirm("Reject this payment request?")) return;
+      appData.pendingApprovals = (appData.pendingApprovals || []).filter(x => x.id !== approvalId);
+      saveData();
+      showToast("Payment request rejected.");
+      renderAll();
+    }
+
     function renderAll() {
       document.getElementById("headerFundName").textContent = appData.settings.fundName;
       document.getElementById("printFundName").textContent = appData.settings.fundName;
@@ -1029,6 +1262,7 @@
       });
 
       renderDashboard();
+      renderPendingApprovals();
       renderMonthly();
       renderLedger();
       renderSettings();
@@ -1096,6 +1330,8 @@
       renderPendingMonths();
 
       const s = appData.settings;
+      const qut = document.getElementById("qrUpiText"); if (qut) qut.textContent = s.upiId;
+      const mut = document.getElementById("modalUpiText"); if (mut) mut.textContent = "UPI ID: " + s.upiId;
       document.getElementById("bankDetailsDisplay").innerHTML = `
         <strong>Bank:</strong> ${s.bankName || "-"}<br>
         <strong>A/C No:</strong> ${s.bankAccount || "-"} &nbsp;|&nbsp; <strong>IFSC:</strong> ${s.ifsc || "-"}<br>
@@ -1437,6 +1673,7 @@
             if (!parsed.settings) parsed.settings = appData.settings;
             if (!parsed.settings.adminPin) parsed.settings.adminPin = appData.settings.adminPin || "1234";
             if (!parsed.payments) parsed.payments = {};
+          if (!Array.isArray(parsed.pendingApprovals)) parsed.pendingApprovals = [];
             appData = parsed;
             saveData();
             showToast("Backup Restored Successfully!");
