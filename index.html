@@ -680,15 +680,140 @@
       }
     }
 
+
+    /* === Free Phone Login Overlay === */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+      text-align: center;
+    }
+    .login-card h2 { font-size: 1.3rem; font-weight: 800; color: #1e3a8a; margin-bottom: 4px; }
+    .login-card p.sub { font-size: 0.78rem; color: #64748b; margin-bottom: 16px; }
+    .login-card .form-group { text-align: left; }
+    .log-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      font-size: 0.78rem;
+    }
+    .log-item .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .log-item .log-meta {
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .logged-user-pill {
+      font-size: 0.66rem;
+      color: #dbeafe;
+      margin-top: 2px;
+    }
+
+
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: #1e3a8a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
   </style>
 </head>
 <body>
+
+  <div id="loginOverlay">
+    <div class="login-card">
+      <div style="font-size:2.1rem;margin-bottom:4px;">🔐</div>
+      <h2>V19 Fund RD</h2>
+      <p class="sub">Registered Member Login ba Notun Registration</p>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Login</button>
+        <button type="button" class="auth-tab" id="authTabRegister" onclick="switchAuthTab('register')">New Register</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleMemberLogin(event)">
+        <div class="form-group">
+          <label>Registered Mobile Number (10 digits)</label>
+          <input type="tel" id="loginPhone" placeholder="e.g. 9832494474" maxlength="10" pattern="[0-9]{10}" required />
+        </div>
+        <div class="form-group">
+          <label>4-Digit PIN</label>
+          <input type="password" id="loginPin" placeholder="4-digit PIN (Default: 1234)" maxlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Login to App</button>
+        <p style="font-size:0.7rem;color:#64748b;margin-top:10px;">
+          Prothom bar login korle default PIN <strong>1234</strong> (ba apnar set kora PIN) diye dhukun.
+        </p>
+      </form>
+
+      <form id="registerForm" onsubmit="handleMemberRegister(event)" style="display:none;">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Enter your full name" required />
+        </div>
+        <div class="form-group">
+          <label>Mobile Number (10 digits)</label>
+          <input type="tel" id="regPhone" placeholder="e.g. 9832000000" maxlength="10" pattern="[0-9]{10}" required />
+        </div>
+        <div class="form-group">
+          <label>Create 4-Digit PIN</label>
+          <input type="password" id="regPin" placeholder="e.g. 4321" minlength="4" maxlength="6" inputmode="numeric" required />
+        </div>
+        <button type="submit" class="btn btn-success" style="width:100%;margin-top:4px;">Submit Registration</button>
+        <p style="font-size:0.7rem;color:#92400e;background:#fef3c7;padding:6px 8px;border-radius:8px;margin-top:10px;">
+          Registration korar por <strong>Admin Approve</strong> korlei apni app-e login korte parben.
+        </p>
+      </form>
+    </div>
+  </div>
+
 
   <header>
     <div class="header-top">
       <div class="brand">
         <h1 class="grad-text-light" id="headerFundName">V19 Fund RD</h1>
         <div class="dev-by">Developed by Krishnendu</div>
+        <div class="logged-user-pill" id="loggedUserText"></div>
       </div>
       <div class="header-actions">
         <button class="icon-btn" title="Refresh App" onclick="refreshApp()">🔄</button>
@@ -846,12 +971,30 @@
         </div>
         <div class="table-wrap" id="ledgerTableWrap"></div>
       </div>
+
+      <div class="card no-print">
+        <div class="card-title">
+          <span class="grad-text">📜 Payment Log Book (Exact Date &amp; Time)</span>
+          <span class="badge badge-view" id="logBookCount">0 Entries</span>
+        </div>
+        <div id="logBookList"></div>
+      </div>
     </section>
 
     <section id="tab-settings" class="view-section">
       <div class="lock-banner" id="settingsLockBanner">
         <span>🔒 View-Only Mode active. Unlock Admin to edit or delete data.</span>
         <button class="btn btn-warning btn-sm" onclick="handleModeClick()">Unlock Admin</button>
+      </div>
+
+      <div class="card" id="pendingRegistrationsCard" style="display:none;">
+        <div class="card-title">
+          <span style="color:#b45309;">🆕 Pending Member Registrations (<span id="pendingRegCount">0</span>)</span>
+        </div>
+        <p style="font-size:0.78rem;color:#78350f;margin-bottom:10px;">
+          Notun member-ra self-register korle ekhane dekhabe. <strong>Approve</strong> korlei tara Members list o Ledger-e add hobe ebong login korte parbe.
+        </p>
+        <div id="pendingRegList"></div>
       </div>
 
       <div class="card">
@@ -1064,8 +1207,8 @@
           <input type="date" id="spDate" required />
         </div>
         <div class="form-group">
-          <label>UTR / Transaction ID (Recommended)</label>
-          <input type="text" id="spUtr" placeholder="e.g. 600512345678" required />
+          <label>12-Digit UTR / Transaction ID (Mandatory)</label>
+          <input type="text" id="spUtr" placeholder="Exact 12-digit UTR (e.g. 600512345678)" maxlength="12" pattern="[0-9]{12}" inputmode="numeric" required />
         </div>
         <button type="submit" class="btn btn-warning" style="width:100%;">Submit for Admin Approval</button>
       </form>
@@ -1108,7 +1251,8 @@
         { id: "m_1798356128973", name: "Partha Majumder", phone: "9064369646", monthlyAmount: 200 }
       ],
       payments: { "2025": {}, "2026": {}, "2027": {}, "2028": {}, "2029": {}, "2030": {}, "2031": {} },
-      pendingApprovals: []
+      pendingApprovals: [],
+      pendingRegistrations: []
     };
 
     let appData = loadData();
@@ -1151,6 +1295,9 @@
           if (!Array.isArray(val.pendingApprovals)) {
             val.pendingApprovals = val.pendingApprovals ? Object.values(val.pendingApprovals) : [];
           }
+          if (!Array.isArray(val.pendingRegistrations)) {
+            val.pendingRegistrations = val.pendingRegistrations ? Object.values(val.pendingRegistrations) : [];
+          }
           appData = val;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
           renderAll();
@@ -1169,6 +1316,7 @@
           if (!parsed.settings.adminPin) parsed.settings.adminPin = "1234";
           if (!parsed.payments) parsed.payments = {};
           if (!Array.isArray(parsed.pendingApprovals)) parsed.pendingApprovals = [];
+          if (!Array.isArray(parsed.pendingRegistrations)) parsed.pendingRegistrations = [];
           return parsed;
         }
       } catch (e) {}
@@ -1211,6 +1359,7 @@
     }
 
     function exitApp() {
+      if (confirm("Logout from V19 Fund RD? (Cancel to exit app)")) { localStorage.removeItem(LOGIN_SESSION_KEY); checkLoginOverlay(); return; }
       if (!confirm("Exit V19 Fund RD app?")) return;
       try { window.close(); } catch (e) {}
       document.body.innerHTML = `
@@ -1282,6 +1431,7 @@
       mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
       mSel.value = selectedMonth;
 
+      checkLoginOverlay();
       renderAll();
       syncFromFirebase();
     }
@@ -1352,6 +1502,10 @@
       const method = document.getElementById("spMethod").value;
       const date = document.getElementById("spDate").value;
       const utr = document.getElementById("spUtr").value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        showToast("Please enter a valid 12-digit UTR number!");
+        return;
+      }
 
       if (!Array.isArray(appData.pendingApprovals)) appData.pendingApprovals = [];
       appData.pendingApprovals = appData.pendingApprovals.filter(
@@ -1453,8 +1607,10 @@
 
       renderDashboard();
       renderPendingApprovals();
+      renderPendingRegistrations();
       renderMonthly();
       renderLedger();
+      renderLogBook();
       renderSettings();
     }
 
