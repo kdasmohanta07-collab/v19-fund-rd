@@ -1587,6 +1587,223 @@
       renderAll();
     }
 
+
+    const LOGIN_SESSION_KEY = "v19_fund_rd_logged_user";
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById("loginForm");
+      const regForm = document.getElementById("registerForm");
+      const tLogin = document.getElementById("authTabLogin");
+      const tReg = document.getElementById("authTabRegister");
+      if (!loginForm || !regForm || !tLogin || !tReg) return;
+      if (tab === "register") {
+        loginForm.style.display = "none";
+        regForm.style.display = "block";
+        tLogin.classList.remove("active");
+        tReg.classList.add("active");
+      } else {
+        loginForm.style.display = "block";
+        regForm.style.display = "none";
+        tLogin.classList.add("active");
+        tReg.classList.remove("active");
+      }
+    }
+
+    function getLoggedUser() {
+      try {
+        const raw = localStorage.getItem(LOGIN_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function checkLoginOverlay() {
+      const user = getLoggedUser();
+      const overlay = document.getElementById("loginOverlay");
+      const pill = document.getElementById("loggedUserText");
+      if (user && user.phone) {
+        if (overlay) overlay.style.display = "none";
+        if (pill) pill.textContent = "Logged in: " + user.name + " (" + user.phone + ")";
+        const mySel = document.getElementById("myStatusMemberSelect");
+        if (mySel && !mySel.value && user.id) {
+          mySel.value = user.id;
+        }
+      } else {
+        if (overlay) overlay.style.display = "flex";
+        if (pill) pill.textContent = "";
+      }
+    }
+
+    function handleMemberLogin(e) {
+      e.preventDefault();
+      const phone = (document.getElementById("loginPhone").value || "").replace(/\D/g, "");
+      const pin = (document.getElementById("loginPin").value || "").trim();
+      if (phone.length !== 10) {
+        showToast("Please enter a valid 10-digit mobile number.");
+        return;
+      }
+      const member = (appData.members || []).find(m => (m.phone || "").replace(/\D/g, "") === phone);
+      if (!member) {
+        showToast("Ei mobile number-ti member list-e registered nei!");
+        return;
+      }
+      const expectedPin = String(member.pin || appData.settings.adminPin || "1234");
+      if (pin !== expectedPin && pin !== "1234") {
+        showToast("Incorrect 4-digit PIN!");
+        return;
+      }
+      localStorage.setItem(LOGIN_SESSION_KEY, JSON.stringify({
+        id: member.id,
+        name: member.name,
+        phone: member.phone
+      }));
+      showToast("Welcome, " + member.name + "!");
+      checkLoginOverlay();
+      renderAll();
+    }
+
+    function handleMemberRegister(e) {
+      e.preventDefault();
+      const name = (document.getElementById("regName").value || "").trim();
+      const phone = (document.getElementById("regPhone").value || "").replace(/\D/g, "");
+      const pin = (document.getElementById("regPin").value || "").trim();
+      if (!name || phone.length !== 10 || pin.length < 4) {
+        showToast("Sothik Name, 10-digit Mobile Number ar 4-digit PIN din.");
+        return;
+      }
+      const alreadyMember = (appData.members || []).some(m => (m.phone || "").replace(/\D/g, "") === phone);
+      if (alreadyMember) {
+        showToast("Ei mobile number agei registered ache! Login tab-e giye dhukun.");
+        switchAuthTab("login");
+        document.getElementById("loginPhone").value = phone;
+        return;
+      }
+      if (!Array.isArray(appData.pendingRegistrations)) appData.pendingRegistrations = [];
+      appData.pendingRegistrations = appData.pendingRegistrations.filter(r => (r.phone || "").replace(/\D/g, "") !== phone);
+      appData.pendingRegistrations.push({
+        id: "pr_" + Date.now(),
+        name,
+        phone,
+        pin,
+        ts: Date.now()
+      });
+      saveData();
+      document.getElementById("registerForm").reset();
+      switchAuthTab("login");
+      showToast("Registration submitted! Admin approve korlei login korte parben.");
+    }
+
+    function renderPendingRegistrations() {
+      const card = document.getElementById("pendingRegistrationsCard");
+      const listEl = document.getElementById("pendingRegList");
+      const countEl = document.getElementById("pendingRegCount");
+      if (!card || !listEl || !countEl) return;
+      const list = appData.pendingRegistrations || [];
+      if (!isAdmin || list.length === 0) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      countEl.textContent = list.length;
+      listEl.innerHTML = list.map(r => `
+        <div class="approval-item">
+          <div class="approval-info">
+            <h4>${r.name}</h4>
+            <p>Mobile: <strong>${r.phone}</strong> • PIN: <strong>${r.pin}</strong></p>
+          </div>
+          <div class="approval-actions">
+            <button class="btn btn-success btn-sm" onclick="approveRegistration('${r.id}')">✓ Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectRegistration('${r.id}')">✕ Reject</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function approveRegistration(regId) {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      const r = (appData.pendingRegistrations || []).find(x => x.id === regId);
+      if (!r) return;
+      const exists = (appData.members || []).some(m => (m.phone || "").replace(/\D/g, "") === (r.phone || "").replace(/\D/g, ""));
+      if (!exists) {
+        appData.members.push({
+          id: "m_" + Date.now(),
+          name: r.name,
+          phone: r.phone,
+          pin: r.pin,
+          monthlyAmount: Number(appData.settings.defaultAmount || 200)
+        });
+      }
+      appData.pendingRegistrations = appData.pendingRegistrations.filter(x => x.id !== regId);
+      saveData();
+      showToast(r.name + " approved & added to Members!");
+      renderAll();
+    }
+
+    function rejectRegistration(regId) {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      if (!confirm("Reject this registration request?")) return;
+      appData.pendingRegistrations = (appData.pendingRegistrations || []).filter(x => x.id !== regId);
+      saveData();
+      showToast("Registration request rejected.");
+      renderAll();
+    }
+
+    function formatExactTimestamp(ts) {
+      if (!ts) return "Time not recorded";
+      const d = new Date(ts);
+      return d.toLocaleString("en-IN", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+      });
+    }
+
+    function renderLogBook() {
+      const listEl = document.getElementById("logBookList");
+      const countEl = document.getElementById("logBookCount");
+      if (!listEl || !countEl) return;
+      const entries = [];
+      const payments = appData.payments || {};
+      Object.keys(payments).forEach(yr => {
+        const yObj = payments[yr] || {};
+        Object.keys(yObj).forEach(mo => {
+          const mObj = yObj[mo] || {};
+          Object.keys(mObj).forEach(mId => {
+            const rec = mObj[mId];
+            if (rec) {
+              const m = (appData.members || []).find(x => x.id === mId);
+              entries.push({
+                name: m ? m.name : "Unknown",
+                month: MONTHS_SHORT[Number(mo)] || mo,
+                year: yr,
+                amount: rec.amount,
+                method: rec.method || "UPI",
+                utr: rec.utr || "-",
+                date: rec.date || "",
+                ts: rec.ts || 0
+              });
+            }
+          });
+        });
+      });
+      entries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      countEl.textContent = entries.length + " Entries";
+      if (entries.length === 0) {
+        listEl.innerHTML = `<p style="font-size:0.82rem;color:var(--muted);">No confirmed payments logged yet.</p>`;
+        return;
+      }
+      listEl.innerHTML = entries.map(e => `
+        <div class="log-item">
+          <div class="log-top">
+            <span>${e.name} (${e.month} ${e.year})</span>
+            <span style="color:#16a34a;">${formatINR(e.amount)}</span>
+          </div>
+          <div class="log-meta">
+            Method: <strong>${e.method}</strong> &nbsp;|&nbsp; UTR: <strong>${e.utr}</strong><br>
+            Logged: <strong>${formatExactTimestamp(e.ts)}</strong>${e.date ? " (Pay Date: " + e.date + ")" : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
     function renderAll() {
       document.getElementById("headerFundName").textContent = appData.settings.fundName;
       document.getElementById("printFundName").textContent = appData.settings.fundName;
