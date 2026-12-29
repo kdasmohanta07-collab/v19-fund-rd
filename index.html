@@ -838,7 +838,7 @@
   <div id="toast"></div>
 
   <main>
-    <div class="filter-bar no-print">
+    <div class="filter-bar no-print" id="globalFilterBar" style="display:none;">
       <label style="font-size:0.8rem;font-weight:700;color:#475569;">Year:</label>
       <select id="yearSelect" onchange="onDateChange()"></select>
       <label style="font-size:0.8rem;font-weight:700;color:#475569;">Month:</label>
@@ -957,9 +957,9 @@
         <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
           <input type="text" id="monthlySearch" placeholder="Search member name or phone..." oninput="renderMonthly()" style="flex:1;min-width:160px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;" />
           <select id="monthlyFilter" onchange="renderMonthly()" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;font-weight:600;">
-            <option value="unpaid" selected>Unpaid Only</option>
-            <option value="paid">Paid</option>
-            <option value="all">All</option>
+            <option value="all" selected>All Members</option>
+            <option value="paid">Paid Only</option>
+            <option value="unpaid">Unpaid Only</option>
           </select>
         </div>
         <div id="monthlyList"></div>
@@ -1461,6 +1461,8 @@
       document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
       document.getElementById("nav-" + tab).classList.add("active");
+      const fb = document.getElementById("globalFilterBar");
+      if (fb) fb.style.display = (tab === "monthly" || tab === "ledger") ? "flex" : "none";
       renderAll();
     }
 
