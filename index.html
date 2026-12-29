@@ -671,8 +671,18 @@
     }
     nav.bottom-nav {
       flex-shrink: 0;
-      position: relative !important;
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 60 !important;
+      background: #fff !important;
+      border-top: 1px solid var(--border) !important;
       padding: 5px 4px 6px !important;
+      display: flex !important;
+    }
+    main {
+      padding-bottom: 68px !important;
     }
     @media (max-width: 480px) {
       #tab-dashboard .stats-grid {
@@ -1208,7 +1218,11 @@
         </div>
         <div class="form-group">
           <label>12-Digit UTR / Transaction ID (Mandatory)</label>
-          <input type="text" id="spUtr" placeholder="Exact 12-digit UTR (e.g. 600512345678)" maxlength="12" pattern="[0-9]{12}" inputmode="numeric" required />
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="spUtr" placeholder="Paste UTR here (e.g. 600512345678)" oninput="cleanUtrInput(this)" style="flex:1;" required />
+            <button type="button" class="btn btn-outline btn-sm" onclick="pasteUtrFromClipboard()" style="white-space:nowrap;padding:9px 10px;">📋 Paste</button>
+          </div>
+          <small style="font-size:0.7rem;color:#64748b;display:block;margin-top:3px;">GPay/PhonePe/Paytm theke copy kore Paste korun — auto 12 digit niye nebe.</small>
         </div>
         <button type="submit" class="btn btn-warning" style="width:100%;">Submit for Admin Approval</button>
       </form>
@@ -1756,6 +1770,60 @@
       });
     }
 
+
+    function cleanUtrInput(el) {
+      if (!el) return;
+      const digits = (el.value || "").replace(/\D/g, "");
+      if (digits.length >= 12) {
+        const m12 = (el.value || "").match(/\d{12}/);
+        el.value = m12 ? m12[0] : digits.slice(0, 12);
+      } else {
+        el.value = digits;
+      }
+    }
+
+    async function pasteUtrFromClipboard() {
+      const el = document.getElementById("spUtr");
+      if (!el) return;
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          el.value = text;
+          cleanUtrInput(el);
+          showToast("UTR Pasted!");
+        } else {
+          showToast("Clipboard empty! Copy UTR first.");
+        }
+      } catch (err) {
+        el.focus();
+        showToast("Long-press inside the UTR box and tap Paste.");
+      }
+    }
+
+    function editLogEntry(year, monthIdx, memberId) {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      selectedYear = String(year);
+      selectedMonth = String(monthIdx);
+      const ySel = document.getElementById("yearSelect");
+      const mSel = document.getElementById("monthSelect");
+      if (ySel) ySel.value = selectedYear;
+      if (mSel) mSel.value = selectedMonth;
+      openPaymentModal(memberId);
+    }
+
+    function deleteLogEntry(year, monthIdx, memberId) {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      const m = (appData.members || []).find(x => x.id === memberId);
+      const name = m ? m.name : "this entry";
+      if (!confirm(`Delete ${name}'s payment for ${MONTHS_SHORT[Number(monthIdx)]} ${year}?`)) return;
+      if (appData.payments[year] && appData.payments[year][monthIdx]) {
+        delete appData.payments[year][monthIdx][memberId];
+      }
+      saveData();
+      showToast("Payment entry deleted!");
+      renderAll();
+    }
+
     function renderLogBook() {
       const listEl = document.getElementById("logBookList");
       const countEl = document.getElementById("logBookCount");
@@ -1771,6 +1839,8 @@
             if (rec) {
               const m = (appData.members || []).find(x => x.id === mId);
               entries.push({
+                memberId: mId,
+                monthIdx: Number(mo),
                 name: m ? m.name : "Unknown",
                 month: MONTHS_SHORT[Number(mo)] || mo,
                 year: yr,
@@ -1800,6 +1870,12 @@
             Method: <strong>${e.method}</strong> &nbsp;|&nbsp; UTR: <strong>${e.utr}</strong><br>
             Logged: <strong>${formatExactTimestamp(e.ts)}</strong>${e.date ? " (Pay Date: " + e.date + ")" : ""}
           </div>
+          ${isAdmin ? `
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <button class="btn btn-outline btn-sm" onclick="editLogEntry('${e.year}', ${e.monthIdx}, '${e.memberId}')">✏️ Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteLogEntry('${e.year}', ${e.monthIdx}, '${e.memberId}')">🗑️ Delete</button>
+            </div>
+          ` : ""}
         </div>
       `).join("");
     }
