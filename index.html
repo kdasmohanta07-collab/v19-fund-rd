@@ -767,6 +767,64 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
+
+    /* === V5 Upgrades: Big Pay Button, Bulk Bar, Audit Log, Clear Status === */
+    .big-pay-cta {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .big-pay-cta:active { transform: scale(0.98); }
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .badge-waiting {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .audit-item {
+      border-left: 3px solid #6366f1;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      font-size: 0.76rem;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .btn-wa {
+      background: #22c55e;
+      color: #fff;
+    }
+    .exit-choice-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -788,11 +846,11 @@
         </div>
         <div class="form-group">
           <label>4-Digit PIN</label>
-          <input type="password" id="loginPin" placeholder="4-digit PIN (Default: 1234)" maxlength="6" required />
+          <input type="password" id="loginPin" placeholder="Apnar nijer 4-digit PIN" maxlength="6" required />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">Login to App</button>
         <p style="font-size:0.7rem;color:#64748b;margin-top:10px;">
-          Prothom bar login korle default PIN <strong>1234</strong> (ba apnar set kora PIN) diye dhukun.
+          Apnar nijer set kora PIN diye login korun. PIN vule gele Admin-er sathe jogajog korun.
         </p>
       </form>
 
@@ -869,6 +927,11 @@
         </div>
       </div>
 
+      <div id="bigPayCtaWrap" style="margin-bottom:8px;">
+        <button type="button" class="big-pay-cta" id="bigPayCtaBtn" onclick="openCurrentMonthPay()">
+          💳 Ei masher ₹200 din
+        </button>
+      </div>
       <div class="card my-status-card">
         <div class="card-title">
           <span class="grad-text">👤 My Status (Full Year Record)</span>
@@ -962,6 +1025,15 @@
             <option value="unpaid">Unpaid Only</option>
           </select>
         </div>
+        <div class="bulk-bar admin-only-ui" id="bulkActionBar" style="display:none;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:700;color:#1e3a8a;cursor:pointer;">
+            <input type="checkbox" id="bulkSelectAll" onchange="toggleSelectAllUnpaid(this)" />
+            Sob Baki select
+          </label>
+          <button type="button" class="btn btn-success btn-sm" onclick="markSelectedAsPaidCash()">
+            ✓ Selected-der Cash Paid (<span id="bulkSelCount">0</span>)
+          </button>
+        </div>
         <div id="monthlyList"></div>
       </div>
     </section>
@@ -988,6 +1060,13 @@
           <span class="badge badge-view" id="logBookCount">0 Entries</span>
         </div>
         <div id="logBookList"></div>
+      </div>
+      <div class="card no-print">
+        <div class="card-title">
+          <span class="grad-text">🕵️ Admin Activity &amp; Audit History</span>
+          <span class="badge badge-view" id="auditLogCount">0 Actions</span>
+        </div>
+        <div id="auditLogList"></div>
       </div>
     </section>
 
@@ -1094,6 +1173,21 @@
     </button>
   </nav>
 
+  <div class="modal-backdrop" id="exitModal">
+    <div class="modal" style="text-align:center;">
+      <div class="modal-head">
+        <h3>Logout / App Bondho</h3>
+        <button class="close-btn" onclick="closeModal('exitModal')">&times;</button>
+      </div>
+      <p style="font-size:0.84rem;color:#64748b;margin-bottom:10px;">Apni ki korte chan?</p>
+      <div class="exit-choice-btns">
+        <button type="button" class="btn btn-warning" onclick="doLogout()" style="width:100%;">🚪 Logout (Notun Login)</button>
+        <button type="button" class="btn btn-danger" onclick="doCloseApp()" style="width:100%;">⏻ App Bondho Korun</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('exitModal')" style="width:100%;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="pinModal">
     <div class="modal">
       <div class="modal-head">
@@ -1102,7 +1196,7 @@
       </div>
       <form onsubmit="submitPin(event)">
         <div class="form-group">
-          <label>Enter Admin PIN (Default: 1234)</label>
+          <label>Enter Admin PIN</label>
           <input type="password" id="pinInput" placeholder="Enter PIN" autofocus required />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Admin Mode</button>
@@ -1242,12 +1336,12 @@
         fundName: "V19 Fund RD",
         defaultAmount: 200,
         adminName: "Krishnendu",
-        adminPin: "1234",
+        adminPin: "",
         bankName: "West Bengal Gramin Bank",
-        bankAccount: "4000191010006225",
-        ifsc: "CBIN0R40012",
+        bankAccount: "",
+        ifsc: "",
         upiId: "kdasmohanta07-3@oksbi",
-        adminPhone: "9832494474",
+        adminPhone: "",
         supportedYears: SUPPORTED_YEARS
       },
       members: [
@@ -1266,7 +1360,8 @@
       ],
       payments: { "2025": {}, "2026": {}, "2027": {}, "2028": {}, "2029": {}, "2030": {}, "2031": {} },
       pendingApprovals: [],
-      pendingRegistrations: []
+      pendingRegistrations: [],
+      auditLogs: []
     };
 
     let appData = loadData();
@@ -1311,6 +1406,9 @@
           }
           if (!Array.isArray(val.pendingRegistrations)) {
             val.pendingRegistrations = val.pendingRegistrations ? Object.values(val.pendingRegistrations) : [];
+          }
+          if (!Array.isArray(val.auditLogs)) {
+            val.auditLogs = val.auditLogs ? Object.values(val.auditLogs) : [];
           }
           appData = val;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -1373,16 +1471,26 @@
     }
 
     function exitApp() {
-      if (confirm("Logout from V19 Fund RD? (Cancel to exit app)")) { localStorage.removeItem(LOGIN_SESSION_KEY); checkLoginOverlay(); return; }
-      if (!confirm("Exit V19 Fund RD app?")) return;
+      openModal("exitModal");
+    }
+
+    function doLogout() {
+      localStorage.removeItem(LOGIN_SESSION_KEY);
+      closeModal("exitModal");
+      checkLoginOverlay();
+      showToast("Logged out safely.");
+    }
+
+    function doCloseApp() {
+      closeModal("exitModal");
       try { window.close(); } catch (e) {}
       document.body.innerHTML = `
         <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f1f5f9;padding:24px;text-align:center;font-family:'Segoe UI',sans-serif;">
           <div style="background:#fff;padding:28px 22px;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,0.08);max-width:340px;width:100%;">
             <div style="font-size:2.4rem;margin-bottom:8px;">👋</div>
-            <h2 style="color:#1e3a8a;margin-bottom:6px;">V19 Fund RD Closed</h2>
-            <p style="font-size:0.86rem;color:#64748b;margin-bottom:18px;">You can now close this browser tab or swipe up to close the app.</p>
-            <button onclick="window.location.reload()" style="background:#1e40af;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;width:100%;">Reopen App</button>
+            <h2 style="color:#1e3a8a;margin-bottom:6px;">V19 Fund RD Bondho Hoyeche</h2>
+            <p style="font-size:0.86rem;color:#64748b;margin-bottom:18px;">Ekhon ei tab ba app-ti close korte paren.</p>
+            <button onclick="window.location.reload()" style="background:#1e40af;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;width:100%;">Abar Khulun</button>
           </div>
         </div>`;
     }
@@ -1410,9 +1518,9 @@
           paidTotal += Number(rec.amount || 0);
           chips.push(`<div class="m-chip paid">${MONTHS_SHORT[i]}<br>₹${rec.amount}</div>`);
         } else if (pend) {
-          chips.push(`<div class="m-chip pending">${MONTHS_SHORT[i]}<br>Pending</div>`);
+          chips.push(`<div class="m-chip pending">${MONTHS_SHORT[i]}<br>Approval-er<br>opekkhay</div>`);
         } else {
-          chips.push(`<div class="m-chip unpaid unpaid-clickable" onclick="openSelfPayModal('${mId}', ${i})">${MONTHS_SHORT[i]}<br>Mark Paid</div>`);
+          chips.push(`<div class="m-chip unpaid unpaid-clickable" onclick="openSelfPayModal('${mId}', ${i})">${MONTHS_SHORT[i]}<br>Baki</div>`);
         }
       }
       const dueCount = 12 - paidCount;
@@ -1527,7 +1635,7 @@
       appData.pendingApprovals = appData.pendingApprovals.filter(
         p => !(p.year === selectedYear && String(p.monthIdx) === String(monthIdx) && p.memberId === memberId)
       );
-      appData.pendingApprovals.push({
+      const newReq = {
         id: "pa_" + Date.now(),
         year: selectedYear,
         monthIdx: Number(monthIdx),
@@ -1537,8 +1645,9 @@
         date,
         utr,
         ts: Date.now()
-      });
-      saveData();
+      };
+      appData.pendingApprovals.push(newReq);
+      fbUpdate("pendingApprovals", appData.pendingApprovals);
       closeModal("selfPayModal");
       showToast("Submitted! Waiting for Admin approval.");
       renderAll();
@@ -1581,15 +1690,19 @@
       if (!p) return;
       if (!appData.payments[p.year]) appData.payments[p.year] = {};
       if (!appData.payments[p.year][p.monthIdx]) appData.payments[p.year][p.monthIdx] = {};
-      appData.payments[p.year][p.monthIdx][p.memberId] = {
+      const payRec = {
         amount: Number(p.amount),
         method: p.method,
         date: p.date,
         utr: p.utr || "",
         ts: Date.now()
       };
+      appData.payments[p.year][p.monthIdx][p.memberId] = payRec;
       appData.pendingApprovals = appData.pendingApprovals.filter(x => x.id !== approvalId);
-      saveData();
+      fbUpdate(`payments/${p.year}/${p.monthIdx}/${p.memberId}`, payRec);
+      fbUpdate("pendingApprovals", appData.pendingApprovals);
+      const _m = (appData.members || []).find(x => x.id === p.memberId);
+      logAudit("Approved", `${_m ? _m.name : p.memberId} — ${MONTHS_SHORT[p.monthIdx]} ${p.year} (${formatINR(p.amount)}, UTR: ${p.utr || "-"})`);
       showToast("Approved & Added to Ledger!");
       renderAll();
     }
@@ -1598,7 +1711,8 @@
       if (!isAdmin) return showToast("Unlock Admin Mode first!");
       if (!confirm("Reject this payment request?")) return;
       appData.pendingApprovals = (appData.pendingApprovals || []).filter(x => x.id !== approvalId);
-      saveData();
+      fbUpdate("pendingApprovals", appData.pendingApprovals);
+      logAudit("Rejected", `Pending payment request ${approvalId} rejected`);
       showToast("Payment request rejected.");
       renderAll();
     }
@@ -1662,9 +1776,13 @@
         showToast("Ei mobile number-ti member list-e registered nei!");
         return;
       }
-      const expectedPin = String(member.pin || appData.settings.adminPin || "1234");
-      if (pin !== expectedPin && pin !== "1234") {
-        showToast("Incorrect 4-digit PIN!");
+      const expectedPin = String(member.pin || "").trim();
+      if (!expectedPin) {
+        showToast("Apnar PIN set kora nei! Admin-ke PIN set korte bolun.");
+        return;
+      }
+      if (pin !== expectedPin) {
+        showToast("Bhul PIN! Apnar nijer sothik PIN din.");
         return;
       }
       localStorage.setItem(LOGIN_SESSION_KEY, JSON.stringify({
@@ -1821,8 +1939,138 @@
       if (appData.payments[year] && appData.payments[year][monthIdx]) {
         delete appData.payments[year][monthIdx][memberId];
       }
-      saveData();
+      fbRemove(`payments/${year}/${monthIdx}/${memberId}`);
+      logAudit("Deleted", `${name} — ${MONTHS_SHORT[Number(monthIdx)]} ${year}`);
       showToast("Payment entry deleted!");
+      renderAll();
+    }
+
+
+    // === V5: Targeted Firebase Updates (NO full overwrite!) ===
+    function fbUpdate(path, value) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (fbDb) {
+        return fbDb.ref("v19_fund_rd_data/" + path).set(value).catch(e => {
+          console.error("Firebase update error:", e);
+          showToast("Offline: Locally saved. Online hole sync hobe.");
+        });
+      }
+    }
+
+    function fbRemove(path) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (fbDb) {
+        return fbDb.ref("v19_fund_rd_data/" + path).remove().catch(e => {
+          console.error("Firebase remove error:", e);
+        });
+      }
+    }
+
+    function logAudit(action, detail) {
+      const user = getLoggedUser();
+      const actor = user ? user.name : (isAdmin ? "Admin" : "Member");
+      const entry = {
+        id: "au_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        action,
+        detail,
+        actor,
+        ts: Date.now()
+      };
+      if (!Array.isArray(appData.auditLogs)) appData.auditLogs = [];
+      appData.auditLogs.unshift(entry);
+      if (appData.auditLogs.length > 200) appData.auditLogs = appData.auditLogs.slice(0, 200);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (fbDb) {
+        fbDb.ref("v19_fund_rd_data/auditLogs").push(entry).catch(() => {});
+      }
+    }
+
+    function renderAuditLogs() {
+      const listEl = document.getElementById("auditLogList");
+      const countEl = document.getElementById("auditLogCount");
+      if (!listEl || !countEl) return;
+      let logs = appData.auditLogs || [];
+      if (!Array.isArray(logs)) logs = Object.values(logs);
+      logs = logs.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      countEl.textContent = logs.length + " Actions";
+      if (logs.length === 0) {
+        listEl.innerHTML = `<p style="font-size:0.8rem;color:var(--muted);">Ekhono kono activity log nei.</p>`;
+        return;
+      }
+      listEl.innerHTML = logs.slice(0, 40).map(l => `
+        <div class="audit-item">
+          <strong>${l.action}</strong> — ${l.detail}<br>
+          <span style="color:#64748b;">By: ${l.actor || "Admin"} • ${formatExactTimestamp(l.ts)}</span>
+        </div>
+      `).join("");
+    }
+
+    function openCurrentMonthPay() {
+      const user = getLoggedUser();
+      const mySel = document.getElementById("myStatusMemberSelect");
+      const mId = (user && user.id) ? user.id : (mySel ? mySel.value : "");
+      if (!mId) {
+        showToast("Age nijer naam select korun ba login korun!");
+        return;
+      }
+      openSelfPayModal(mId, Number(selectedMonth));
+    }
+
+    function sendWaReminder(memberId) {
+      const m = (appData.members || []).find(x => x.id === memberId);
+      if (!m) return;
+      const phoneRaw = (m.phone || "").replace(/\D/g, "");
+      if (phoneRaw.length !== 10) {
+        showToast("Ei member-er sothik 10-digit phone number nei!");
+        return;
+      }
+      const waPhone = "91" + phoneRaw;
+      const amt = m.monthlyAmount || appData.settings.defaultAmount || 200;
+      const msg = `Namaskar ${m.name}, apnar ${appData.settings.fundName}-er ${MONTHS[selectedMonth]} ${selectedYear} masher ₹${amt} RD baki ache. Doya kore UPI/QR diye payment kore UTR submit korun. Dhonnobad!`;
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function updateBulkSelCount() {
+      const checked = document.querySelectorAll(".bulk-unpaid-chk:checked").length;
+      const el = document.getElementById("bulkSelCount");
+      if (el) el.textContent = checked;
+    }
+
+    function toggleSelectAllUnpaid(master) {
+      document.querySelectorAll(".bulk-unpaid-chk").forEach(chk => {
+        chk.checked = master.checked;
+      });
+      updateBulkSelCount();
+    }
+
+    function markSelectedAsPaidCash() {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      const ids = Array.from(document.querySelectorAll(".bulk-unpaid-chk:checked")).map(c => c.value);
+      if (ids.length === 0) {
+        showToast("Age kichu Baki member tick korun!");
+        return;
+      }
+      if (!confirm(`${ids.length} jon member-ke ${MONTHS_SHORT[selectedMonth]} ${selectedYear} Cash Paid mark korben?`)) return;
+      if (!appData.payments[selectedYear]) appData.payments[selectedYear] = {};
+      if (!appData.payments[selectedYear][selectedMonth]) appData.payments[selectedYear][selectedMonth] = {};
+      const today = new Date().toISOString().slice(0, 10);
+      const names = [];
+      ids.forEach(mId => {
+        const m = appData.members.find(x => x.id === mId);
+        if (!m) return;
+        const rec = {
+          amount: Number(m.monthlyAmount || appData.settings.defaultAmount || 200),
+          method: "Cash",
+          date: today,
+          utr: "CASH",
+          ts: Date.now()
+        };
+        appData.payments[selectedYear][selectedMonth][mId] = rec;
+        fbUpdate(`payments/${selectedYear}/${selectedMonth}/${mId}`, rec);
+        names.push(m.name);
+      });
+      logAudit("Bulk Cash Paid", `${MONTHS_SHORT[selectedMonth]} ${selectedYear}: ${names.join(", ")}`);
+      showToast(`${ids.length} jon Cash Paid mark hoyeche!`);
       renderAll();
     }
 
@@ -1906,6 +2154,7 @@
       renderMonthly();
       renderLedger();
       renderLogBook();
+      renderAuditLogs();
       renderSettings();
     }
 
@@ -1962,6 +2211,24 @@
       document.getElementById("statYearLabel").textContent = `Year ${selectedYear}`;
       document.getElementById("statMembers").textContent = appData.members.length;
       document.getElementById("statMonthlyTarget").textContent = formatINR(mTarget);
+      const bigBtn = document.getElementById("bigPayCtaBtn");
+      if (bigBtn) {
+        const user = getLoggedUser();
+        const me = user ? (appData.members || []).find(x => x.id === user.id) : null;
+        const amt = me ? (me.monthlyAmount || appData.settings.defaultAmount || 200) : (appData.settings.defaultAmount || 200);
+        const alreadyPaid = me && mPay[me.id];
+        const waiting = me && (appData.pendingApprovals || []).some(p => p.year === selectedYear && String(p.monthIdx) === String(selectedMonth) && p.memberId === me.id);
+        if (alreadyPaid) {
+          bigBtn.textContent = `✅ ${MONTHS_SHORT[selectedMonth]} masher ${formatINR(alreadyPaid.amount)} Paid`;
+          bigBtn.style.background = "linear-gradient(135deg, #15803d 0%, #166534 100%)";
+        } else if (waiting) {
+          bigBtn.textContent = `⏳ ${MONTHS_SHORT[selectedMonth]} — Approval-er opekkhay`;
+          bigBtn.style.background = "linear-gradient(135deg, #d97706 0%, #b45309 100%)";
+        } else {
+          bigBtn.textContent = `💳 ${MONTHS_SHORT[selectedMonth]} masher ₹${amt} din`;
+          bigBtn.style.background = "linear-gradient(135deg, #16a34a 0%, #15803d 100%)";
+        }
+      }
 
       // Populate My Status dropdown (fixes empty dropdown bug!)
       const mySel = document.getElementById("myStatusMemberSelect");
@@ -2079,19 +2346,30 @@
         return;
       }
 
+      const bulkBar = document.getElementById("bulkActionBar");
+      if (bulkBar) bulkBar.style.display = isAdmin ? "flex" : "none";
+      const pendList = appData.pendingApprovals || [];
       el.innerHTML = list.map(m => {
         const p = mPay[m.id];
+        const pend = !p && pendList.find(x => x.year === selectedYear && String(x.monthIdx) === String(selectedMonth) && x.memberId === m.id);
         return `
           <div class="member-item ${p ? "paid" : "unpaid"}">
-            <div class="member-info">
-              <h4>${m.name}</h4>
-              <p>${m.phone} • Target: ${formatINR(m.monthlyAmount)}${p ? ` • Paid on ${p.date} (${p.method})` : ""}</p>
+            <div class="member-info" style="display:flex;align-items:center;gap:8px;">
+              ${isAdmin && !p ? `<input type="checkbox" class="bulk-unpaid-chk" value="${m.id}" onchange="updateBulkSelCount()" style="width:17px;height:17px;" />` : ""}
+              <div>
+                <h4>${m.name}</h4>
+                <p>${m.phone} • Target: ${formatINR(m.monthlyAmount)}${p ? ` • Paid on ${p.date} (${p.method})` : ""}</p>
+              </div>
             </div>
             <div class="member-actions">
               ${p
-                ? `<span class="badge badge-paid">${formatINR(p.amount)}</span>`
-                : `<span class="badge badge-unpaid">Unpaid</span>`
+                ? `<span class="badge badge-paid">Paid ${formatINR(p.amount)}</span>`
+                : (pend
+                    ? `<span class="badge badge-waiting">Approval-er opekkhay</span>`
+                    : `<span class="badge badge-unpaid">Baki</span>`
+                  )
               }
+              ${isAdmin && !p ? `<button class="btn btn-wa btn-sm" onclick="sendWaReminder('${m.id}')">💬 Remind</button>` : ""}
               ${isAdmin
                 ? `<button class="btn ${p ? "btn-outline" : "btn-primary"} btn-sm" onclick="openPaymentModal('${m.id}')">${p ? "Edit" : "Mark Paid"}</button>`
                 : ""
@@ -2100,6 +2378,7 @@
           </div>
         `;
       }).join("");
+      updateBulkSelCount();
     }
 
     function renderLedger() {
@@ -2253,14 +2532,17 @@
       if (!appData.payments[selectedYear]) appData.payments[selectedYear] = {};
       if (!appData.payments[selectedYear][selectedMonth]) appData.payments[selectedYear][selectedMonth] = {};
 
-      appData.payments[selectedYear][selectedMonth][memberId] = {
+      const payObj = {
         amount: Number(document.getElementById("payAmount").value),
         method: document.getElementById("payMethod").value,
         date: document.getElementById("payDate").value,
         utr: document.getElementById("payUtr").value.trim(),
         ts: Date.now()
       };
-      saveData();
+      appData.payments[selectedYear][selectedMonth][memberId] = payObj;
+      fbUpdate(`payments/${selectedYear}/${selectedMonth}/${memberId}`, payObj);
+      const _pm = (appData.members || []).find(x => x.id === memberId);
+      logAudit("Edit/Save Payment", `${_pm ? _pm.name : memberId} — ${MONTHS_SHORT[selectedMonth]} ${selectedYear} (${formatINR(payObj.amount)}, ${payObj.method})`);
       closeModal("paymentModal");
       showToast("Payment Saved!");
       renderAll();
