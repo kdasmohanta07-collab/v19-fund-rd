@@ -1113,10 +1113,7 @@
               <label>Default Monthly RD (₹)</label>
               <input type="number" id="setDefaultAmount" min="1" required />
             </div>
-            <div class="form-group">
-              <label>Admin PIN (4–6 digits)</label>
-              <input type="password" id="setAdminPin" minlength="4" maxlength="8" required />
-            </div>
+
             <div class="form-group">
               <label>Bank Name</label>
               <input type="text" id="setBankName" />
@@ -1556,6 +1553,7 @@
       checkLoginOverlay();
       renderAll();
       syncFromFirebase();
+      flushOfflineQueue();
     }
 
     function onDateChange() {
@@ -1628,6 +1626,11 @@
       const utr = document.getElementById("spUtr").value.trim();
       if (!/^\d{12}$/.test(utr)) {
         showToast("Please enter a valid 12-digit UTR number!");
+        return;
+      }
+      const dupMsg = isDuplicateUtr(utr, selectedYear, monthIdx, memberId);
+      if (dupMsg) {
+        showToast("Duplicate UTR! Agei use hoyeche: " + dupMsg);
         return;
       }
 
@@ -1947,23 +1950,106 @@
 
 
     // === V5: Targeted Firebase Updates (NO full overwrite!) ===
+
+    function isDuplicateUtr(utr, excludeYear, excludeMonth, excludeMemberId) {
+      if (!utr || utr === "CASH" || utr === "-") return null;
+      const clean = String(utr).trim();
+      // Check confirmed payments
+      const payments = appData.payments || {};
+      for (const yr of Object.keys(payments)) {
+        const yObj = payments[yr] || {};
+        for (const mo of Object.keys(yObj)) {
+          const mObj = yObj[mo] || {};
+          for (const mId of Object.keys(mObj)) {
+            if (yr === String(excludeYear) && String(mo) === String(excludeMonth) && mId === excludeMemberId) continue;
+            const rec = mObj[mId];
+            if (rec && String(rec.utr || "").trim() === clean) {
+              const m = (appData.members || []).find(x => x.id === mId);
+              return `Confirmed Payment (${m ? m.name : mId}, ${MONTHS_SHORT[Number(mo)]} ${yr})`;
+            }
+          }
+        }
+      }
+      // Check pending approvals
+      const pendList = appData.pendingApprovals || [];
+      for (const p of pendList) {
+        if (String(p.year) === String(excludeYear) && String(p.monthIdx) === String(excludeMonth) && p.memberId === excludeMemberId) continue;
+        if (String(p.utr || "").trim() === clean) {
+          const m = (appData.members || []).find(x => x.id === p.memberId);
+          return `Pending Approval (${m ? m.name : p.memberId}, ${MONTHS_SHORT[Number(p.monthIdx)]} ${p.year})`;
+        }
+      }
+      return null;
+    }
+
+    // === Offline Pending Queue (so entries aren't lost without internet) ===
+    const OFFLINE_QUEUE_KEY = "v19_fund_rd_offline_queue";
+
+    function getOfflineQueue() {
+      try {
+        const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveOfflineQueue(q) {
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q));
+    }
+
+    function queueOfflineAction(type, path, value) {
+      const q = getOfflineQueue();
+      q.push({ type, path, value, ts: Date.now() });
+      saveOfflineQueue(q);
+    }
+
+    async function flushOfflineQueue() {
+      if (!fbDb || !navigator.onLine) return;
+      const q = getOfflineQueue();
+      if (!q.length) return;
+      const remaining = [];
+      for (const item of q) {
+        try {
+          if (item.type === "set") {
+            await fbDb.ref("v19_fund_rd_data/" + item.path).set(item.value);
+          } else if (item.type === "remove") {
+            await fbDb.ref("v19_fund_rd_data/" + item.path).remove();
+          }
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+      saveOfflineQueue(remaining);
+      if (remaining.length < q.length) {
+        showToast("Offline entries synced to server!");
+      }
+    }
+
+    window.addEventListener("online", () => { flushOfflineQueue(); });
+
     function fbUpdate(path, value) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      if (fbDb) {
-        return fbDb.ref("v19_fund_rd_data/" + path).set(value).catch(e => {
-          console.error("Firebase update error:", e);
-          showToast("Offline: Locally saved. Online hole sync hobe.");
-        });
+      if (!navigator.onLine || !fbDb) {
+        queueOfflineAction("set", path, value);
+        showToast("Offline: Locally saved! Net asle auto-sync hobe.");
+        return Promise.resolve();
       }
+      return fbDb.ref("v19_fund_rd_data/" + path).set(value).catch(e => {
+        console.error("Firebase update error:", e);
+        queueOfflineAction("set", path, value);
+        showToast("Offline: Locally saved! Net asle auto-sync hobe.");
+      });
     }
 
     function fbRemove(path) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      if (fbDb) {
-        return fbDb.ref("v19_fund_rd_data/" + path).remove().catch(e => {
-          console.error("Firebase remove error:", e);
-        });
+      if (!navigator.onLine || !fbDb) {
+        queueOfflineAction("remove", path, null);
+        return Promise.resolve();
       }
+      return fbDb.ref("v19_fund_rd_data/" + path).remove().catch(e => {
+        console.error("Firebase remove error:", e);
+        queueOfflineAction("remove", path, null);
+      });
     }
 
     function logAudit(action, detail) {
@@ -2310,7 +2396,7 @@
 
     function sendWhatsAppConfirm() {
       const s = appData.settings;
-      const phoneRaw = (s.adminPhone || "9832494474").replace(/\D/g, "");
+      const phoneRaw = (s.adminPhone || "").replace(/\D/g, "");
       const waPhone = phoneRaw.length === 10 ? "91" + phoneRaw : phoneRaw;
       const customAmt = document.getElementById("customPayAmount").value;
       const amtText = customAmt && Number(customAmt) > 0 ? "₹" + customAmt : "₹" + (s.defaultAmount || 200);
@@ -2417,14 +2503,13 @@
       document.getElementById("setFundName").value = s.fundName || "";
       document.getElementById("setAdminName").value = s.adminName || "";
       document.getElementById("setDefaultAmount").value = s.defaultAmount || 200;
-      document.getElementById("setAdminPin").value = s.adminPin || "1234";
       document.getElementById("setBankName").value = s.bankName || "";
       document.getElementById("setBankAccount").value = s.bankAccount || "";
       document.getElementById("setIfsc").value = s.ifsc || "";
       document.getElementById("setUpiId").value = s.upiId || "";
-      document.getElementById("setAdminPhone").value = s.adminPhone || "9832494474";
+      document.getElementById("setAdminPhone").value = s.adminPhone || "";
 
-      ["setFundName","setAdminName","setDefaultAmount","setAdminPin","setBankName","setBankAccount","setIfsc","setUpiId","setAdminPhone"].forEach(id => {
+      ["setFundName","setAdminName","setDefaultAmount","setBankName","setBankAccount","setIfsc","setUpiId","setAdminPhone"].forEach(id => {
         document.getElementById(id).disabled = !isAdmin;
       });
 
@@ -2566,7 +2651,6 @@
       appData.settings.fundName = document.getElementById("setFundName").value.trim();
       appData.settings.adminName = document.getElementById("setAdminName").value.trim();
       appData.settings.defaultAmount = Number(document.getElementById("setDefaultAmount").value);
-      appData.settings.adminPin = document.getElementById("setAdminPin").value.trim();
       appData.settings.bankName = document.getElementById("setBankName").value.trim();
       appData.settings.bankAccount = document.getElementById("setBankAccount").value.trim();
       appData.settings.ifsc = document.getElementById("setIfsc").value.trim();
