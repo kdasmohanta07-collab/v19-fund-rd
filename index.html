@@ -1314,10 +1314,15 @@
       </div>
       <form onsubmit="submitPin(event)">
         <div class="form-group">
-          <label>Enter Admin PIN</label>
-          <input type="password" id="pinInput" placeholder="Enter PIN" autofocus required />
+          <label>Admin Email (Firebase Auth)</label>
+          <input type="email" id="adminEmailInput" placeholder="e.g. your@email.com" required />
+        </div>
+        <div class="form-group">
+          <label>Admin Password</label>
+          <input type="password" id="pinInput" placeholder="Enter Admin Password" required />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Admin Mode</button>
+        <p style="font-size:0.72rem;color:#64748b;margin-top:8px;">Firebase Authentication-er Email &amp; Password diye Admin Mode unlock hobe.</p>
       </form>
     </div>
   </div>
@@ -1443,6 +1448,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
     const STORAGE_KEY = "v19_fund_rd_tracker_v1";
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -1500,11 +1506,14 @@
       appId: "1:560646639326:web:b2666adc06b3821c3ffc4f"
     };
 
+    const ADMIN_UID = "lId3HOTFziXm5QDCThQP7f937G12";
     let fbDb = null;
+    let fbAuth = null;
     try {
       if (typeof firebase !== "undefined") {
         firebase.initializeApp(firebaseConfig);
         fbDb = firebase.database();
+        fbAuth = firebase.auth();
       }
     } catch (err) {
       console.error("Firebase init error:", err);
@@ -1776,8 +1785,25 @@
       applyLang();
       checkLoginOverlay();
       renderAll();
-      syncFromFirebase();
-      flushOfflineQueue();
+      if (fbAuth) {
+        fbAuth.onAuthStateChanged((user) => {
+          if (user) {
+            if (user.uid === ADMIN_UID && !user.isAnonymous) {
+              isAdmin = true;
+            }
+            syncFromFirebase();
+            flushOfflineQueue();
+          } else {
+            fbAuth.signInAnonymously().catch((err) => {
+              console.error("Anon auth error:", err);
+              showToast("Firebase Anonymous Auth enable kora nei!");
+            });
+          }
+        });
+      } else {
+        syncFromFirebase();
+        flushOfflineQueue();
+      }
     }
 
     function onDateChange() {
@@ -1799,9 +1825,14 @@
     function handleModeClick() {
       if (isAdmin) {
         isAdmin = false;
+        if (fbAuth && fbAuth.currentUser && !fbAuth.currentUser.isAnonymous) {
+          fbAuth.signOut().then(() => fbAuth.signInAnonymously().catch(() => {}));
+        }
         showToast("Switched to View-Only Mode");
         renderAll();
       } else {
+        const em = document.getElementById("adminEmailInput");
+        if (em) em.value = localStorage.getItem("v19_admin_email") || "";
         document.getElementById("pinInput").value = "";
         openModal("pinModal");
       }
@@ -1809,20 +1840,30 @@
 
     function submitPin(e) {
       e.preventDefault();
-      const entered = document.getElementById("pinInput").value.trim();
-      const correct = String(appData.settings.adminPin || "").trim();
-      if (!correct) {
-        showToast("Admin PIN set kora nei! Firebase Console theke adminPin set korun.");
+      const email = (document.getElementById("adminEmailInput").value || "").trim();
+      const password = (document.getElementById("pinInput").value || "").trim();
+      if (!fbAuth) {
+        showToast("Firebase Auth load hoyni! Internet connection check korun.");
         return;
       }
-      if (entered === correct) {
-        isAdmin = true;
-        closeModal("pinModal");
-        showToast("Admin Mode Unlocked!");
-        renderAll();
-      } else {
-        showToast("Incorrect PIN!");
-      }
+      showToast("Checking Admin credentials...");
+      fbAuth.signInWithEmailAndPassword(email, password)
+        .then((cred) => {
+          if (cred.user && cred.user.uid === ADMIN_UID) {
+            localStorage.setItem("v19_admin_email", email);
+            isAdmin = true;
+            closeModal("pinModal");
+            showToast("Admin Mode Unlocked!");
+            renderAll();
+          } else {
+            fbAuth.signOut().then(() => fbAuth.signInAnonymously().catch(() => {}));
+            showToast("Ei account-er Admin permission nei!");
+          }
+        })
+        .catch((err) => {
+          console.error("Admin auth error:", err);
+          showToast("Bhul Email ba Password!");
+        });
     }
 
     function getMonthPayments(year, monthIdx) {
