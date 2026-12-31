@@ -934,7 +934,7 @@
       </div>
       <div class="card my-status-card">
         <div class="card-title">
-          <span class="grad-text">👤 My Status (Full Year Record)</span>
+          <span>👤 <span class="grad-text">My Status (Full Year Record)</span></span>
         </div>
         <div class="form-group" style="margin-bottom:8px;">
           <select id="myStatusMemberSelect" onchange="renderMyStatus()" style="width:100%;padding:8px 10px;border-radius:9px;border:1.5px solid #93c5fd;font-size:0.86rem;font-weight:600;background:#fff;color:#0f172a;">
@@ -1056,14 +1056,14 @@
 
       <div class="card no-print">
         <div class="card-title">
-          <span class="grad-text">📜 Payment Log Book (Exact Date &amp; Time)</span>
+          <span>📜 <span class="grad-text">Payment Log Book (Exact Date &amp; Time)</span></span>
           <span class="badge badge-view" id="logBookCount">0 Entries</span>
         </div>
         <div id="logBookList"></div>
       </div>
       <div class="card no-print">
         <div class="card-title">
-          <span class="grad-text">🕵️ Admin Activity &amp; Audit History</span>
+          <span>🕵️ <span class="grad-text">Admin Activity &amp; Audit History</span></span>
           <span class="badge badge-view" id="auditLogCount">0 Actions</span>
         </div>
         <div id="auditLogList"></div>
@@ -1395,7 +1395,7 @@
         const val = snapshot.val();
         if (val && typeof val === "object") {
           if (!val.settings) val.settings = DEFAULT_DATA.settings;
-          if (!val.settings.adminPin) val.settings.adminPin = "1234";
+          if (!val.settings.adminPin) val.settings.adminPin = "";
           if (!val.members) val.members = [];
           if (!val.payments) val.payments = {};
           if (!Array.isArray(val.pendingApprovals)) {
@@ -1422,7 +1422,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (!parsed.settings.adminPin) parsed.settings.adminPin = "1234";
+          if (!parsed.settings.adminPin) parsed.settings.adminPin = "";
           if (!parsed.payments) parsed.payments = {};
           if (!Array.isArray(parsed.pendingApprovals)) parsed.pendingApprovals = [];
           if (!Array.isArray(parsed.pendingRegistrations)) parsed.pendingRegistrations = [];
@@ -1586,7 +1586,11 @@
     function submitPin(e) {
       e.preventDefault();
       const entered = document.getElementById("pinInput").value.trim();
-      const correct = String(appData.settings.adminPin || "1234");
+      const correct = String(appData.settings.adminPin || "").trim();
+      if (!correct) {
+        showToast("Admin PIN set kora nei! Firebase Console theke adminPin set korun.");
+        return;
+      }
       if (entered === correct) {
         isAdmin = true;
         closeModal("pinModal");
@@ -2681,7 +2685,7 @@
           const parsed = JSON.parse(evt.target.result);
           if (parsed && Array.isArray(parsed.members)) {
             if (!parsed.settings) parsed.settings = appData.settings;
-            if (!parsed.settings.adminPin) parsed.settings.adminPin = appData.settings.adminPin || "1234";
+            if (!parsed.settings.adminPin) parsed.settings.adminPin = appData.settings.adminPin || "";
             if (!parsed.payments) parsed.payments = {};
           if (!Array.isArray(parsed.pendingApprovals)) parsed.pendingApprovals = [];
             appData = parsed;
