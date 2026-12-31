@@ -10,8 +10,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V19 Fund RD" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
   <style>
     :root {
       --primary: #1e40af;
@@ -36,15 +38,11 @@
     body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
 
     .grad-text {
-      background: linear-gradient(90deg, #2563eb, #9333ea, #e11d48, #ea580c);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--primary-dark);
       font-weight: 800;
     }
     .grad-text-light {
-      background: linear-gradient(90deg, #ffffff, #bfdbfe, #fbcfe8, #fef08a);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
       font-weight: 800;
     }
 
@@ -825,6 +823,36 @@
       margin-top: 8px;
     }
 
+
+    /* === V9 Clean Single-Blue Theme + Larger Small Text === */
+    .upi-box {
+      background: #eff6ff !important;
+      border: 1.5px solid #bfdbfe !important;
+    }
+    .my-status-card {
+      background: #f8fafc !important;
+      border: 1.5px solid #bfdbfe !important;
+    }
+    #tab-dashboard .stat-label { font-size: 0.68rem !important; }
+    #tab-dashboard .stat-sub { font-size: 0.68rem !important; }
+    #tab-dashboard .m-chip { font-size: 0.72rem !important; }
+    .brand .dev-by { font-size: 0.74rem !important; }
+    .logged-user-pill { font-size: 0.72rem !important; }
+    .lang-btn {
+      border: 1.5px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lang-btn:active { transform: scale(0.95); }
+    .audit-item { border-left: 3px solid var(--primary) !important; }
+    .btn-warning { background: #1e40af; color: #fff; }
+
   </style>
 </head>
 <body>
@@ -832,8 +860,11 @@
   <div id="loginOverlay">
     <div class="login-card">
       <div style="font-size:2.1rem;margin-bottom:4px;">🔐</div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+        <button type="button" class="btn btn-outline btn-sm" id="loginLangBtn" onclick="toggleLang()" style="padding:3px 10px;font-size:0.74rem;">বাংলা</button>
+      </div>
       <h2>V19 Fund RD</h2>
-      <p class="sub">Registered Member Login ba Notun Registration</p>
+      <p class="sub" id="loginSubText">Registered Member Login or New Registration</p>
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Login</button>
         <button type="button" class="auth-tab" id="authTabRegister" onclick="switchAuthTab('register')">New Register</button>
@@ -884,6 +915,7 @@
         <div class="logged-user-pill" id="loggedUserText"></div>
       </div>
       <div class="header-actions">
+        <button class="lang-btn" id="langToggleBtn" onclick="toggleLang()" title="Switch Language">বাংলা</button>
         <button class="icon-btn" title="Refresh App" onclick="refreshApp()">🔄</button>
         <button class="icon-btn exit-btn" title="Exit App" onclick="exitApp()">⏻</button>
         <button class="mode-btn" id="modeToggleBtn" onclick="handleModeClick()">
@@ -906,22 +938,22 @@
     <section id="tab-dashboard" class="view-section active">
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-label">This Month Collected</div>
+          <div class="stat-label" id="lblStatCol">This Month Collected</div>
           <div class="stat-val grad-text" id="statMonthCollected">₹0</div>
           <div class="stat-sub" id="statMonthCount">0 / 0 Paid</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">This Month Pending</div>
+          <div class="stat-label" id="lblStatPen">This Month Pending</div>
           <div class="stat-val" style="color:var(--danger);" id="statMonthPending">₹0</div>
           <div class="stat-sub" id="statMonthPendingCount">0 Unpaid</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Total Year Fund</div>
+          <div class="stat-label" id="lblStatYear">Total Year Fund</div>
           <div class="stat-val" id="statYearTotal">₹0</div>
           <div class="stat-sub" id="statYearLabel">Year 2026</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Active Members</div>
+          <div class="stat-label" id="lblStatMem">Active Members</div>
           <div class="stat-val" id="statMembers">0</div>
           <div class="stat-sub">Monthly target: <span id="statMonthlyTarget">₹0</span></div>
         </div>
@@ -934,7 +966,7 @@
       </div>
       <div class="card my-status-card">
         <div class="card-title">
-          <span>👤 <span class="grad-text">My Status (Full Year Record)</span></span>
+          <span>👤 <span class="grad-text" id="lblMyStatus">My Status (Full Year Record)</span></span>
         </div>
         <div class="form-group" style="margin-bottom:8px;">
           <select id="myStatusMemberSelect" onchange="renderMyStatus()" style="width:100%;padding:8px 10px;border-radius:9px;border:1.5px solid #93c5fd;font-size:0.86rem;font-weight:600;background:#fff;color:#0f172a;">
@@ -948,7 +980,7 @@
 
       <div class="card upi-box">
         <div class="card-title">
-          <span class="grad-text">Pay Monthly RD via UPI</span>
+          <span class="grad-text" id="lblPayUpi">Pay Monthly RD via UPI</span>
           <button class="btn btn-primary btn-sm" onclick="copyUpi()">📋 Copy UPI ID</button>
         </div>
 
@@ -995,7 +1027,7 @@
       <div class="card">
         <div class="card-title">
           <span id="dashRecentTitle">Recent Payments</span>
-          <button class="btn btn-outline btn-sm" onclick="switchTab('monthly')">View Pending</button>
+          <button class="btn btn-outline btn-sm" id="btnViewPending" onclick="switchTab('monthly')">View Pending</button>
         </div>
         <div id="dashRecentList"></div>
       </div>
@@ -1056,14 +1088,14 @@
 
       <div class="card no-print">
         <div class="card-title">
-          <span>📜 <span class="grad-text">Payment Log Book (Exact Date &amp; Time)</span></span>
+          <span>📜 <span class="grad-text" id="lblLogBook">Payment Log Book (Exact Date &amp; Time)</span></span>
           <span class="badge badge-view" id="logBookCount">0 Entries</span>
         </div>
         <div id="logBookList"></div>
       </div>
       <div class="card no-print">
         <div class="card-title">
-          <span>🕵️ <span class="grad-text">Admin Activity &amp; Audit History</span></span>
+          <span>🕵️ <span class="grad-text" id="lblAuditLog">Admin Activity &amp; Audit History</span></span>
           <span class="badge badge-view" id="auditLogCount">0 Actions</span>
         </div>
         <div id="auditLogList"></div>
@@ -1098,7 +1130,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span class="grad-text">Fund, Bank & UPI Settings</span></div>
+        <div class="card-title"><span class="grad-text" id="lblFundSettings">Fund, Bank & UPI Settings</span></div>
         <form onsubmit="saveSettings(event)">
           <div class="form-grid">
             <div class="form-group">
@@ -1140,7 +1172,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span class="grad-text">Backup & Restore Data</span></div>
+        <div class="card-title"><span class="grad-text" id="lblBackup">Backup & Restore Data</span></div>
         <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
           Download your latest JSON backup to share with friends or restore previous records safely.
         </p>
@@ -1157,16 +1189,16 @@
 
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchTab('dashboard')" id="nav-dashboard">
-      <span class="ico">🏠</span><span>Dashboard</span>
+      <span class="ico">🏠</span><span id="navLblDash">Dashboard</span>
     </button>
     <button class="nav-item" onclick="switchTab('monthly')" id="nav-monthly">
-      <span class="ico">📅</span><span>Monthly</span>
+      <span class="ico">📅</span><span id="navLblMonth">Monthly</span>
     </button>
     <button class="nav-item" onclick="switchTab('ledger')" id="nav-ledger">
-      <span class="ico">📊</span><span>Ledger</span>
+      <span class="ico">📊</span><span id="navLblLedger">Ledger</span>
     </button>
     <button class="nav-item" onclick="switchTab('settings')" id="nav-settings">
-      <span class="ico">⚙️</span><span>Settings</span>
+      <span class="ico">⚙️</span><span id="navLblSettings">Settings</span>
     </button>
   </nav>
 
@@ -1541,6 +1573,108 @@
       `;
     }
 
+
+    // === V9: English <-> Bengali (বাংলা) Language Switcher ===
+    const LANG_KEY = "v19_fund_rd_lang";
+    let currentLang = localStorage.getItem(LANG_KEY) || "en";
+
+    const I18N = {
+      en: {
+        toggleBtn: "বাংলা",
+        loginSub: "Registered Member Login or New Registration",
+        tabLogin: "Login",
+        tabReg: "New Register",
+        navDash: "Dashboard",
+        navMonth: "Monthly",
+        navLedger: "Ledger",
+        navSettings: "Settings",
+        statCol: "This Month Collected",
+        statPen: "This Month Pending",
+        statYear: "Total Year Fund",
+        statMem: "Active Members",
+        myStatus: "My Status (Full Year Record)",
+        payUpi: "Pay Monthly RD via UPI",
+        viewPending: "View Pending",
+        logBook: "Payment Log Book (Exact Date & Time)",
+        auditLog: "Admin Activity & Audit History",
+        fundSettings: "Fund, Bank & UPI Settings",
+        backup: "Backup & Restore Data",
+        viewOnly: "🔒 View-Only",
+        adminMode: "🔓 Admin Mode",
+        due: "Due",
+        waiting: "Pending Approval",
+        paid: "Paid",
+        payCta: (m, a) => `💳 Pay ${m} ₹${a}`,
+        paidCta: (m, a) => `✅ ${m} ${a} Paid`,
+        waitCta: (m) => `⏳ ${m} — Pending Approval`
+      },
+      bn: {
+        toggleBtn: "English",
+        loginSub: "মেম্বার লগইন বা নতুন রেজিস্ট্রেশন",
+        tabLogin: "লগইন",
+        tabReg: "নতুন রেজিস্টার",
+        navDash: "ড্যাশবোর্ড",
+        navMonth: "মাসিক",
+        navLedger: "লেজার",
+        navSettings: "সেটিংস",
+        statCol: "এই মাসে জমা",
+        statPen: "এই মাসে বাকি",
+        statYear: "মোট বার্ষিক ফান্ড",
+        statMem: "সক্রিয় সদস্য",
+        myStatus: "আমার স্ট্যাটাস (পুরো বছরের হিসাব)",
+        payUpi: "UPI দিয়ে মাসিক RD দিন",
+        viewPending: "বাকি দেখুন",
+        logBook: "পেমেন্ট লগ বুক (তারিখ ও সময়)",
+        auditLog: "অ্যাডমিন অ্যাক্টিভিটি ও হিস্ট্রি",
+        fundSettings: "ফান্ড, ব্যাংক ও UPI সেটিংস",
+        backup: "ব্যাকআপ ও রিস্টোর",
+        viewOnly: "🔒 ভিউ-অনলি",
+        adminMode: "🔓 অ্যাডমিন মোড",
+        due: "বাকি",
+        waiting: "অ্যাপ্রুভালের অপেক্ষায়",
+        paid: "জমা",
+        payCta: (m, a) => `💳 ${m} মাসের ₹${a} দিন`,
+        paidCta: (m, a) => `✅ ${m} মাসের ${a} জমা হয়েছে`,
+        waitCta: (m) => `⏳ ${m} — অ্যাপ্রুভালের অপেক্ষায়`
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function applyLang() {
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt("langToggleBtn", t("toggleBtn"));
+      setTxt("loginLangBtn", t("toggleBtn"));
+      setTxt("loginSubText", t("loginSub"));
+      setTxt("authTabLogin", t("tabLogin"));
+      setTxt("authTabRegister", t("tabReg"));
+      setTxt("navLblDash", t("navDash"));
+      setTxt("navLblMonth", t("navMonth"));
+      setTxt("navLblLedger", t("navLedger"));
+      setTxt("navLblSettings", t("navSettings"));
+      setTxt("lblStatCol", t("statCol"));
+      setTxt("lblStatPen", t("statPen"));
+      setTxt("lblStatYear", t("statYear"));
+      setTxt("lblStatMem", t("statMem"));
+      setTxt("lblMyStatus", t("myStatus"));
+      setTxt("lblPayUpi", t("payUpi"));
+      setTxt("btnViewPending", t("viewPending"));
+      setTxt("lblLogBook", t("logBook"));
+      setTxt("lblAuditLog", t("auditLog"));
+      setTxt("lblFundSettings", t("fundSettings"));
+      setTxt("lblBackup", t("backup"));
+      document.documentElement.lang = currentLang === "bn" ? "bn" : "en";
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "en" ? "bn" : "en";
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyLang();
+      renderAll();
+    }
+
     function init() {
       const ySel = document.getElementById("yearSelect");
       ySel.innerHTML = SUPPORTED_YEARS.map(y => `<option value="${y}">${y}</option>`).join("");
@@ -1550,6 +1684,7 @@
       mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
       mSel.value = selectedMonth;
 
+      applyLang();
       checkLoginOverlay();
       renderAll();
       syncFromFirebase();
@@ -2227,7 +2362,7 @@
 
       const modeBtn = document.getElementById("modeToggleBtn");
       modeBtn.className = "mode-btn" + (isAdmin ? " admin-active" : "");
-      modeBtn.innerHTML = isAdmin ? "🔓 Admin Mode" : "🔒 View-Only";
+      modeBtn.innerHTML = isAdmin ? t("adminMode") : t("viewOnly");
 
       const roleBadge = document.getElementById("monthlyRoleBadge");
       roleBadge.className = "badge " + (isAdmin ? "badge-admin" : "badge-view");
@@ -2309,14 +2444,14 @@
         const alreadyPaid = me && mPay[me.id];
         const waiting = me && (appData.pendingApprovals || []).some(p => p.year === selectedYear && String(p.monthIdx) === String(selectedMonth) && p.memberId === me.id);
         if (alreadyPaid) {
-          bigBtn.textContent = `✅ ${MONTHS_SHORT[selectedMonth]} masher ${formatINR(alreadyPaid.amount)} Paid`;
+          bigBtn.textContent = I18N[currentLang].paidCta(MONTHS_SHORT[selectedMonth], formatINR(alreadyPaid.amount));
           bigBtn.style.background = "linear-gradient(135deg, #15803d 0%, #166534 100%)";
         } else if (waiting) {
-          bigBtn.textContent = `⏳ ${MONTHS_SHORT[selectedMonth]} — Approval-er opekkhay`;
+          bigBtn.textContent = I18N[currentLang].waitCta(MONTHS_SHORT[selectedMonth]);
           bigBtn.style.background = "linear-gradient(135deg, #d97706 0%, #b45309 100%)";
         } else {
-          bigBtn.textContent = `💳 ${MONTHS_SHORT[selectedMonth]} masher ₹${amt} din`;
-          bigBtn.style.background = "linear-gradient(135deg, #16a34a 0%, #15803d 100%)";
+          bigBtn.textContent = I18N[currentLang].payCta(MONTHS_SHORT[selectedMonth], amt);
+          bigBtn.style.background = "#1e40af";
         }
       }
 
@@ -2453,10 +2588,10 @@
             </div>
             <div class="member-actions">
               ${p
-                ? `<span class="badge badge-paid">Paid ${formatINR(p.amount)}</span>`
+                ? `<span class="badge badge-paid">${t("paid")} ${formatINR(p.amount)}</span>`
                 : (pend
-                    ? `<span class="badge badge-waiting">Approval-er opekkhay</span>`
-                    : `<span class="badge badge-unpaid">Baki</span>`
+                    ? `<span class="badge badge-waiting">${t("waiting")}</span>`
+                    : `<span class="badge badge-unpaid">${t("due")}</span>`
                   )
               }
               ${isAdmin && !p ? `<button class="btn btn-wa btn-sm" onclick="sendWaReminder('${m.id}')">💬 Remind</button>` : ""}
