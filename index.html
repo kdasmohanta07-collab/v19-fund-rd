@@ -853,6 +853,95 @@
     .audit-item { border-left: 3px solid var(--primary) !important; }
     .btn-warning { background: #1e40af; color: #fff; }
 
+
+    /* === Prominent Buttons Upgrade (v11) === */
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+      border: 1.5px solid transparent;
+    }
+    .btn:hover { filter: brightness(1.04); }
+    .btn:active { transform: scale(0.96); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); }
+    .btn-primary {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+      border-color: #1e40af;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.30);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      border-color: #15803d;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.30);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      border-color: #b91c1c;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+    }
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border-color: #d97706;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.30);
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: #1e3a8a;
+      border: 2px solid #2563eb;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.14);
+    }
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+    .big-pay-cta {
+      padding: 15px 18px !important;
+      font-size: 1.08rem !important;
+      border-radius: 14px !important;
+      border: 2px solid rgba(255, 255, 255, 0.35) !important;
+      box-shadow: 0 6px 18px rgba(30, 64, 175, 0.35) !important;
+      letter-spacing: 0.2px;
+    }
+    .header-actions .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-width: 2px;
+      border-color: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .header-actions .icon-btn.exit-btn {
+      background: #dc2626;
+      border-color: #fecaca;
+    }
+    .mode-btn, .lang-btn {
+      border-width: 2px !important;
+      border-color: rgba(255, 255, 255, 0.8) !important;
+      background: rgba(255, 255, 255, 0.24) !important;
+      padding: 7px 13px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .mode-btn.admin-active {
+      background: #16a34a !important;
+      border-color: #bbf7d0 !important;
+    }
+    #tab-dashboard .pay-btns .btn {
+      padding: 10px 8px !important;
+      font-size: 0.84rem !important;
+    }
+    nav.bottom-nav .nav-item {
+      color: #334155;
+      border: 1px solid transparent;
+    }
+    nav.bottom-nav .nav-item.active {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+      box-shadow: 0 2px 6px rgba(30, 64, 175, 0.12);
+    }
+
   </style>
 </head>
 <body>
@@ -917,7 +1006,7 @@
       <div class="header-actions">
         <button class="lang-btn" id="langToggleBtn" onclick="toggleLang()" title="Switch Language">বাংলা</button>
         <button class="icon-btn" title="Refresh App" onclick="refreshApp()">🔄</button>
-        <button class="icon-btn exit-btn" title="Exit App" onclick="exitApp()">⏻</button>
+        <button class="icon-btn exit-btn" title="Exit App" onclick="exitApp()">🚪</button>
         <button class="mode-btn" id="modeToggleBtn" onclick="handleModeClick()">
           🔒 View-Only
         </button>
