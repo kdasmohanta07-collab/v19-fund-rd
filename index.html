@@ -1645,9 +1645,9 @@
           paidTotal += Number(rec.amount || 0);
           chips.push(`<div class="m-chip paid">${MONTHS_SHORT[i]}<br>₹${rec.amount}</div>`);
         } else if (pend) {
-          chips.push(`<div class="m-chip pending">${MONTHS_SHORT[i]}<br>Approval-er<br>opekkhay</div>`);
+          chips.push(`<div class="m-chip pending">${MONTHS_SHORT[i]}<br>${t("waiting")}</div>`);
         } else {
-          chips.push(`<div class="m-chip unpaid unpaid-clickable" onclick="openSelfPayModal('${mId}', ${i})">${MONTHS_SHORT[i]}<br>Baki</div>`);
+          chips.push(`<div class="m-chip unpaid unpaid-clickable" onclick="openSelfPayModal('${mId}', ${i})">${MONTHS_SHORT[i]}<br>${t("due")}</div>`);
         }
       }
       const dueCount = 12 - paidCount;
