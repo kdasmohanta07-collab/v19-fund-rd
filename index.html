@@ -1347,6 +1347,11 @@
           <label>Monthly RD Amount (₹)</label>
           <input type="number" id="memAmount" min="1" required />
         </div>
+        <div class="form-group">
+          <label>Login PIN (4–6 digits)</label>
+          <input type="text" id="memPin" placeholder="e.g. 1234" minlength="4" maxlength="6" inputmode="numeric" />
+          <small style="font-size:0.7rem;color:#64748b;display:block;margin-top:3px;">Member-er login PIN ekhan theke dekhte ba reset korte parben.</small>
+        </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Save Member</button>
       </form>
     </div>
@@ -2792,10 +2797,11 @@
         <div class="member-item">
           <div class="member-info">
             <h4>${idx + 1}. ${m.name}</h4>
-            <p>Phone: ${m.phone} • Monthly: ${formatINR(m.monthlyAmount)}</p>
+            <p>Phone: ${m.phone} • Monthly: ${formatINR(m.monthlyAmount)}${isAdmin ? ` • PIN: <strong style="color:#1e40af;">${m.pin || "Not set"}</strong>` : ""}</p>
           </div>
           ${isAdmin ? `
             <div class="member-actions">
+              <button class="btn btn-warning btn-sm" onclick="quickResetMemberPin('${m.id}')">🔑 PIN</button>
               <button class="btn btn-outline btn-sm" onclick="openMemberModal('${m.id}')">Edit</button>
               <button class="btn btn-danger btn-sm" onclick="deleteMember('${m.id}')">Delete</button>
             </div>
@@ -2816,11 +2822,13 @@
         document.getElementById("memName").value = m.name;
         document.getElementById("memPhone").value = m.phone;
         document.getElementById("memAmount").value = m.monthlyAmount;
+        document.getElementById("memPin").value = m.pin || "";
       } else {
         document.getElementById("memberModalTitle").textContent = "Add New Member";
         document.getElementById("memName").value = "";
         document.getElementById("memPhone").value = "";
         document.getElementById("memAmount").value = appData.settings.defaultAmount || 200;
+        document.getElementById("memPin").value = "";
       }
       openModal("memberModal");
     }
@@ -2832,17 +2840,54 @@
       const name = document.getElementById("memName").value.trim();
       const phone = document.getElementById("memPhone").value.trim();
       const monthlyAmount = Number(document.getElementById("memAmount").value);
+      const pin = (document.getElementById("memPin").value || "").trim();
+
+      if (pin && !/^\d{4,6}$/.test(pin)) {
+        showToast("PIN 4 theke 6 digit-er songkha hote hobe!");
+        return;
+      }
 
       if (id) {
         const m = appData.members.find(x => x.id === id);
-        if (m) { m.name = name; m.phone = phone; m.monthlyAmount = monthlyAmount; }
+        if (m) {
+          m.name = name;
+          m.phone = phone;
+          m.monthlyAmount = monthlyAmount;
+          if (pin) m.pin = pin;
+        }
         showToast("Member Updated!");
       } else {
-        appData.members.push({ id: "m_" + Date.now(), name, phone, monthlyAmount });
+        const newMem = { id: "m_" + Date.now(), name, phone, monthlyAmount };
+        if (pin) newMem.pin = pin;
+        appData.members.push(newMem);
         showToast("Member Added!");
       }
       saveData();
       closeModal("memberModal");
+      renderAll();
+    }
+
+    function quickResetMemberPin(memberId) {
+      if (!isAdmin) return showToast("Unlock Admin Mode first!");
+      const m = (appData.members || []).find(x => x.id === memberId);
+      if (!m) return;
+      const currentPin = m.pin || "Not set";
+      const newPin = prompt(
+        `${m.name}-er bortoman PIN: ${currentPin}
+
+Notun 4–6 digit PIN din (cancel korle change hobe na):`,
+        m.pin || ""
+      );
+      if (newPin === null) return;
+      const cleanPin = newPin.trim();
+      if (!/^\d{4,6}$/.test(cleanPin)) {
+        showToast("Sothik 4–6 digit-er songkha din!");
+        return;
+      }
+      m.pin = cleanPin;
+      fbUpdate("members", appData.members);
+      logAudit("PIN Reset", `${m.name}-er login PIN update kora hoyeche`);
+      showToast(`${m.name}-er PIN updated: ${cleanPin}`);
       renderAll();
     }
 
