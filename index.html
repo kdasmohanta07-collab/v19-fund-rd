@@ -1974,10 +1974,26 @@
         utr: p.utr || "",
         ts: Date.now()
       };
+      const updatedPending = (appData.pendingApprovals || []).filter(x => x.id !== approvalId);
       appData.payments[p.year][p.monthIdx][p.memberId] = payRec;
-      appData.pendingApprovals = appData.pendingApprovals.filter(x => x.id !== approvalId);
-      fbUpdate(`payments/${p.year}/${p.monthIdx}/${p.memberId}`, payRec);
-      fbUpdate("pendingApprovals", appData.pendingApprovals);
+      appData.pendingApprovals = updatedPending;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+
+      if (fbDb && navigator.onLine) {
+        const atomicUpdates = {};
+        atomicUpdates[`payments/${p.year}/${p.monthIdx}/${p.memberId}`] = payRec;
+        atomicUpdates["pendingApprovals"] = updatedPending.length ? updatedPending : null;
+        fbDb.ref("v19_fund_rd_data").update(atomicUpdates).catch(e => {
+          console.error("Firebase atomic approve error:", e);
+          queueOfflineAction("set", `payments/${p.year}/${p.monthIdx}/${p.memberId}`, payRec);
+          queueOfflineAction("set", "pendingApprovals", updatedPending);
+          showToast("Offline: Locally approved! Net asle auto-sync hobe.");
+        });
+      } else {
+        queueOfflineAction("set", `payments/${p.year}/${p.monthIdx}/${p.memberId}`, payRec);
+        queueOfflineAction("set", "pendingApprovals", updatedPending);
+      }
+
       const _m = (appData.members || []).find(x => x.id === p.memberId);
       logAudit("Approved", `${_m ? _m.name : p.memberId} — ${MONTHS_SHORT[p.monthIdx]} ${p.year} (${formatINR(p.amount)}, UTR: ${p.utr || "-"})`);
       showToast("Approved & Added to Ledger!");
@@ -1987,8 +2003,17 @@
     function rejectPayment(approvalId) {
       if (!isAdmin) return showToast("Unlock Admin Mode first!");
       if (!confirm("Reject this payment request?")) return;
-      appData.pendingApprovals = (appData.pendingApprovals || []).filter(x => x.id !== approvalId);
-      fbUpdate("pendingApprovals", appData.pendingApprovals);
+      const updatedPending = (appData.pendingApprovals || []).filter(x => x.id !== approvalId);
+      appData.pendingApprovals = updatedPending;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (fbDb && navigator.onLine) {
+        fbDb.ref("v19_fund_rd_data/pendingApprovals").set(updatedPending.length ? updatedPending : null).catch(e => {
+          console.error("Firebase reject error:", e);
+          queueOfflineAction("set", "pendingApprovals", updatedPending);
+        });
+      } else {
+        queueOfflineAction("set", "pendingApprovals", updatedPending);
+      }
       logAudit("Rejected", `Pending payment request ${approvalId} rejected`);
       showToast("Payment request rejected.");
       renderAll();
