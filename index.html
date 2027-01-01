@@ -2366,14 +2366,24 @@
     }
 
     function openCurrentMonthPay() {
-      const user = getLoggedUser();
       const mySel = document.getElementById("myStatusMemberSelect");
-      const mId = (user && user.id) ? user.id : (mySel ? mySel.value : "");
+      const user = getLoggedUser();
+      // Prefer the member currently selected in My Status dropdown so the big button and 12-month grid always match
+      let mId = (mySel && mySel.value) ? mySel.value : ((user && user.id) ? user.id : "");
       if (!mId) {
         showToast("Age nijer naam select korun ba login korun!");
         return;
       }
-      openSelfPayModal(mId, Number(selectedMonth));
+      // Keep the My Status dropdown in sync if it was empty
+      if (mySel && mySel.value !== mId) {
+        mySel.value = mId;
+        renderMyStatus();
+      }
+      // Ensure selectedMonth is a valid number from the monthSelect dropdown
+      const mSel = document.getElementById("monthSelect");
+      const monthIdx = mSel && mSel.value !== "" ? Number(mSel.value) : Number(selectedMonth);
+      selectedMonth = String(monthIdx);
+      openSelfPayModal(mId, monthIdx);
     }
 
     function sendWaReminder(memberId) {
